@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prism Media workspace</title>
+<meta name="claude:search" content="An agency management web app for a creative and digital marketing agency. People sign in with Gmail or a mobile number with a one-time code, or request access, and the admin approves or rejects each request. Admins manage clients, projects, a task board, approvals, team leave, invoices and reports; employees see and submit their own work; clients review deliverables, send requests and see invoices. Clean, professional dashboard look with a dark sidebar and a prism logo, similar to Asana, Monday or ClickUp.">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f1117"><link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, precise studio software; a tool the team trusts all day.
+   IDEA: a prism — one beam of work in, a clean spectrum of clients, projects and people out.
+   PICTURE: the working board itself; the prism mark glows on the sign-in panel.
+   COLOUR and TYPE: white ground, ink sidebar, one electric blue accent, spectrum only in the logo; Sora titles, Inter text.
+   LAYOUT: fixed sidebar + content up to 1240px; sidebar becomes a slide-over under 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1015);--panel:light-dark(#ffffff,#151820);--soft:light-dark(#f4f5f8,#1b1f28);--line:light-dark(#e4e6ec,#272c37);--ink:light-dark(#12141a,#eceef3);--mute:light-dark(#646a78,#9aa1b0);--acc:#3d5afe;--acc2:light-dark(#eef1ff,#1d2440);--side:#0f1117;--ok:#12a150;--warn:#d98a00;--bad:#e5484d;--vio:#7b61ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;margin:0;line-height:1.15;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+/* sign-in */
+.login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.hero{background:var(--side);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.hero svg.big{width:min(520px,90%);margin:auto;filter:drop-shadow(0 0 40px rgba(61,90,254,.35))}
+.hero h1{font-size:clamp(30px,3.6vw,46px);max-width:15ch}
+.hero p{color:#aab0bf;max-width:44ch;margin:.6em 0 0}
+.brand{display:flex;align-items:center;gap:10px;font-family:Sora;font-weight:600;font-size:18px;color:#fff}
+.brand svg{width:40px;height:26px}
+.signin{padding:48px clamp(20px,6vw,80px);display:flex;flex-direction:column;justify-content:center;gap:18px;max-width:560px}
+.roles{display:grid;gap:10px}
+.role{display:flex;gap:14px;align-items:center;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);text-align:left;width:100%}
+.role[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc2)}
+.role b{display:block}.role small{color:var(--mute)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:11px;padding:4px;gap:4px}
+.seg button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;border:0;border-radius:8px;background:none;font-weight:500;color:var(--mute)}
+.seg button svg{width:17px;height:17px}.seg [aria-selected=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px #0002}
+.aform{display:grid;gap:14px}.btn.big{min-height:48px;justify-content:center}
+.cc{display:flex;border:1px solid var(--line);border-radius:9px;background:var(--panel);overflow:hidden}.cc span{padding:0 12px;display:grid;place-items:center;background:var(--soft);color:var(--mute);border-right:1px solid var(--line)}.cc .inp{border:0;border-radius:0}
+.otp{letter-spacing:.5em;font-size:22px;text-align:center}
+.demo-otp{background:var(--acc2);color:var(--ink);border-radius:9px;padding:10px 12px;font-size:14px}
+.aerr{margin:0;color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent);padding:10px 12px;border-radius:9px;font-size:14px}
+.fl{border:0;background:none;padding:0;text-align:left;color:var(--acc);text-decoration:underline;cursor:pointer}
+.lnk{border:0;background:none;color:var(--acc);font-weight:600;padding:6px 0;min-height:36px}
+.wait{display:grid;gap:16px}.demo summary{cursor:pointer;color:var(--mute);font-size:14px;min-height:36px;display:flex;align-items:center}
+.req{border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:14px}
+.ico{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--acc2);color:var(--acc);flex:none}
+@media(max-width:860px){.login{grid-template-columns:1fr}.hero{padding:28px;min-height:300px}.hero svg.big{width:min(340px,80%)}}
+</style>
+<div id="root"><div style="padding:40px;font-family:Sora">Prism Media — loading workspace…</div></div>
+
+<style>
+/* app shell */
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);color:#c9cdd8;padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.side .brand{padding:4px 8px 22px}
+.nav{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;border:0;background:none;color:inherit;text-align:left;width:100%;min-height:44px}
+.nav:hover{background:#1a1d26}.nav.on{background:#1f2433;color:#fff}.nav svg{width:18px;height:18px;flex:none}
+.nav .n{margin-left:auto;background:var(--acc);color:#fff;border-radius:99px;font-size:12px;padding:0 7px}
+.me{margin-top:auto;border-top:1px solid #222633;padding:14px 6px 0;display:flex;gap:10px;align-items:center}
+.me small{display:block;color:#7f8697}
+.main{display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:12px max(3vw,16px)}
+.top h1{font-size:22px}.top .sp{flex:1}
+.page{padding:24px max(3vw,16px) 64px;max-width:1240px;width:100%}
+.ib{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;position:relative}
+.ib svg{width:20px;height:20px}.ib .dot{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--bad);border:2px solid var(--panel)}
+.menu{display:none}
+.shade{display:none}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{position:fixed;inset:0 auto 0 0;width:270px;z-index:30;transform:translateX(-100%);transition:transform .2s}.side.open{transform:none}.menu{display:grid}.shade.open{display:block;position:fixed;inset:0;background:#0008;z-index:25}}
+</style>
+
+<style>
+/* shared parts */
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--panel);font-weight:500;white-space:nowrap}
+.btn svg{width:16px;height:16px}.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}.btn.sm{min-height:34px;padding:0 10px;font-size:13px}.btn.ghost{background:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{font-size:15px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}.g3{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px;margin-bottom:16px}
+.kpi{padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.kpi small{color:var(--mute)}.kpi b{display:block;font:600 clamp(24px,3vw,32px)/1.1 Sora;margin:6px 0 2px;white-space:nowrap}.kpi span{font-size:13px;color:var(--mute)}
+.kpi.hl{background:var(--acc);border-color:var(--acc);color:#fff}.kpi.hl small,.kpi.hl span{color:#dfe4ff}
+.bar{height:8px;border-radius:9px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:9px}
+.row{display:flex;align-items:center;gap:10px}.row.sb{justify-content:space-between}.wrap{flex-wrap:wrap}
+.list{display:grid}.li{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}.li:first-child{border-top:0}
+.li .t{flex:1}.li small,.mute{color:var(--mute)}
+.av{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:12px;font-weight:600;flex:none;border:2px solid var(--panel)}
+.avs{display:flex}.avs .av+.av{margin-left:-8px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:2px 9px;border-radius:99px;background:var(--soft);white-space:nowrap}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.s-todo{color:var(--mute)}.s-doing{color:var(--acc)}.s-review{color:var(--warn)}.s-client{color:var(--vio)}.s-done{color:var(--ok)}.s-bad{color:var(--bad)}
+.tag{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--acc2);color:var(--acc);white-space:nowrap}
+.due{font-size:12px;white-space:nowrap;color:var(--mute)}.due.late{color:var(--bad);font-weight:600}.due.soon{color:var(--warn);font-weight:600}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-weight:500;color:var(--mute);font-size:13px;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}.num{text-align:right;white-space:nowrap}
+tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--soft)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.inp,select.inp,textarea.inp{min-height:42px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:var(--panel);font-size:16px;width:100%}
+.tools .inp{width:auto;min-width:170px}
+.search{position:relative}.search svg{position:absolute;left:11px;top:12px;width:17px;height:17px;color:var(--mute)}.search .inp{padding-left:36px}
+.empty{padding:28px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:12px}
+.note{font-size:12px;color:var(--mute)}
+</style>
+
+<style>
+/* board, calendar, overlays */
+.board{display:grid;grid-template-columns:repeat(5,minmax(230px,1fr));gap:14px;overflow-x:auto;padding-bottom:10px;align-items:start}
+.col{background:var(--soft);border-radius:14px;padding:10px;min-height:200px}
+.col.over{outline:2px dashed var(--acc)}
+.col header{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 10px;font-weight:600;font-size:14px}
+.tc{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px;margin-bottom:9px;cursor:pointer;box-shadow:0 1px 2px #0000000d;display:grid;gap:8px}
+.tc:hover{border-color:var(--acc)}.tc b{font-weight:600;font-size:14px;line-height:1.35}
+.pri-high{border-left:3px solid var(--bad)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.cal .h{padding:8px;font-size:12px;color:var(--mute);background:var(--soft);text-align:center}
+.cal .d{min-height:104px;border-top:1px solid var(--line);border-left:1px solid var(--line);padding:6px;display:grid;align-content:start;gap:4px}
+.cal .d:nth-child(7n+1){border-left:0}.cal .d.out{background:var(--soft);opacity:.55}.cal .d.today .dn{background:var(--acc);color:#fff}
+.dn{font-size:12px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center}
+.ev{font-size:11px;padding:2px 6px;border-radius:5px;background:var(--acc2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:0;text-align:left;width:100%}
+@media(max-width:600px){.cal .d{min-height:64px}.ev{font-size:0;height:6px;padding:0}}
+.ov{position:fixed;inset:0;background:#0b0d1299;z-index:40;display:grid;place-items:center;padding:16px}
+.modal{background:var(--panel);border-radius:16px;width:min(560px,100%);max-height:92vh;overflow:auto;padding:22px;display:grid;gap:14px}
+.modal h2{font-size:20px}.fld{display:grid;gap:6px}.fld label{font-size:13px;font-weight:500}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13px;cursor:pointer}
+.chips input{accent-color:var(--acc)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--panel);z-index:41;border-left:1px solid var(--line);overflow:auto;padding:22px;display:grid;gap:16px;align-content:start;}.drawer.anim{animation:slide .2s ease-out}
+@keyframes slide{from{transform:translateX(30px);opacity:0}}
+.meta{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;font-size:14px}.meta dt{color:var(--mute)}.meta dd{margin:0}
+.cm{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px}.cm.pub{background:var(--acc2)}
+.cm small{color:var(--mute);display:block;margin-bottom:3px}
+.pop{position:absolute;right:max(3vw,16px);top:64px;width:min(360px,92vw);background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px #0003;padding:8px 14px;z-index:20}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:60;font-size:14px}
+</style>
+
+<script>
+/* ===== Prism Media — backend settings ==========================================
+   Paste your Supabase Project URL and anon public key below
+   (Supabase → Project Settings → API). Leave both empty to run the demo. */
+window.PRISM_CONFIG = {
+  supabaseUrl: 'https://uquyycndorixmoqkdugi.supabase.co',
+  supabaseAnonKey: 'sb_publishable_zaoQm2DAa-YGb715s73j9A_A3PiVG3J'
+};
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const day=o=>{const d=new Date();d.setDate(d.getDate()+o);return iso(d)};
+const parse=s=>{const[y,m,dd]=String(s).split('-').map(Number);return new Date(y,m-1,dd)};
+const today=()=>iso(new Date());
+const diff=s=>Math.round((parse(s)-parse(today()))/864e5);
+const fmtD=s=>s?parse(s).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'—';
+const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const stamp=()=>new Date().toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+
+const ST={todo:'To do',doing:'In progress',review:'Internal review',client:'Client review',done:'Done'};
+const ORDER=['todo','doing','review','client','done'];
+const SERVICES=['Social Media Management','Video Production','Graphic Design','Branding','Digital Marketing','Website Development','Performance Marketing'];
+const SHORT={'Social Media Management':'Social media','Video Production':'Video','Graphic Design':'Design','Branding':'Branding','Digital Marketing':'Digital','Website Development':'Website','Performance Marketing':'Performance'};
+const COLORS=['#3d5afe','#e4572e','#17a398','#b5179e','#d98a00','#5c677d','#2a9d8f'];
+
+const P={grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',brief:'M3 7h18v13H3zM8 7V4h8v3M3 12h18',folder:'M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',board:'M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v13h-4z',check:'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9',cal:'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4',money:'M2 6h20v12H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 9v.01M18 15v.01',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',bell:'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0',plus:'M12 5v14M5 12h14',x:'M6 6l12 12M18 6L6 18',menu:'M3 6h18M3 12h18M3 18h18',inbox:'M22 12h-6l-2 3h-4l-2-3H2M5 5h14l3 7v7H2v-7z',link:'M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1',out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3',leave:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2',user:'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',send:'M22 2L11 13M22 2l-7 20-4-9-9-4z',mail:'M3 5h18v14H3zM3 6l9 7 9-7',phone:'M7 2h10v20H7zM11 18h2'};
+const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const SPEC=['#ff4d5e','#ff9f1c','#ffd23f','#2ec4b6','#3d5afe','#8f5cff'];
+const logo=(big)=>`<svg ${big?'class="big"':''} viewBox="0 0 64 40" aria-hidden="true"><path d="M1 25.5L27 21" stroke="#fff" stroke-width="${big?1.2:2}" stroke-linecap="round"/><path d="M32 5L45.5 33H18.5Z" fill="${big?'#ffffff10':'none'}" stroke="#fff" stroke-width="${big?1.4:2.4}" stroke-linejoin="round"/>${SPEC.map((c,i)=>`<path d="M37.5 21.5L63 ${12+i*3.4}" stroke="${c}" stroke-width="${big?1.3:2}" stroke-linecap="round"/>`).join('')}</svg>`;
+
+function seed(){
+  const users=[
+    {id:'a1',name:'Admin',role:'admin',title:'Founder & Creative Director'},
+    {id:'e1',name:'Ananya Rao',role:'employee',title:'Video Editor'},
+    {id:'e2',name:'Rahul Varma',role:'employee',title:'Graphic Designer'},
+    {id:'e3',name:'Sneha Kulkarni',role:'employee',title:'Content Strategist'},
+    {id:'e4',name:'Karthik Naidu',role:'employee',title:'Performance Marketer'},
+    {id:'e5',name:'Divya Menon',role:'employee',title:'Web Developer'}];
+  const clients=[
+    {id:'c1',name:'Spice Route Kitchen',industry:'Restaurant',contact:'Vikram Reddy',phone:'98480 12345',email:'vikram@spiceroute.in',services:['Social Media Management','Video Production','Performance Marketing'],retainer:45000,status:'Active'},
+    {id:'c2',name:'Aranya Builders',industry:'Real estate',contact:'Meera Iyer',phone:'90000 45678',email:'meera@aranyabuilders.in',services:['Branding','Website Development','Digital Marketing'],retainer:80000,status:'Active'},
+    {id:'c3',name:'Lumen Dental Studio',industry:'Healthcare',contact:'Dr. Sameer Khan',phone:'99890 22110',email:'hello@lumendental.in',services:['Social Media Management','Graphic Design'],retainer:30000,status:'Active'},
+    {id:'c4',name:'Kalakriti Handlooms',industry:'Retail',contact:'Lakshmi Prasad',phone:'97010 66789',email:'lakshmi@kalakriti.in',services:['Branding','Performance Marketing','Video Production'],retainer:55000,status:'Active'}];
+  for(const c of clients)users.push({id:'u'+c.id,name:c.contact,role:'client',clientId:c.id,title:c.name,email:c.email,phone:c.phone.replace(/\D/g,'')});
+  const CT={a1:['prismmedia.admin@gmail.com','9000000001'],e1:['ananya.rao@gmail.com','9000000002'],e2:['rahul.varma@gmail.com','9000000003'],e3:['sneha.kulkarni@gmail.com','9000000004'],e4:['karthik.naidu@gmail.com','9000000005'],e5:['divya.menon@gmail.com','9000000006']};
+  for(const u of users){if(CT[u.id])[u.email,u.phone]=CT[u.id];u.status='approved'}
+  users.push({id:'n1',name:'Priya Sharma',role:'pending',want:'employee',title:'Motion Designer',email:'priya.designs@gmail.com',phone:'9876543210',status:'pending',via:'Gmail',reqAt:'Today, 9:05 am'});
+  const projects=[
+    {id:'p1',clientId:'c1',name:'December social calendar',service:'Social Media Management',start:day(-12),due:day(20),team:['e3','e2','e1']},
+    {id:'p2',clientId:'c1',name:'New menu launch reels',service:'Video Production',start:day(-8),due:day(6),team:['e1','e3']},
+    {id:'p3',clientId:'c2',name:'Brand identity refresh',service:'Branding',start:day(-15),due:day(14),team:['e2','e3']},
+    {id:'p4',clientId:'c2',name:'Project launch website',service:'Website Development',start:day(-5),due:day(35),team:['e5','e2']},
+    {id:'p5',clientId:'c3',name:'Patient awareness series',service:'Graphic Design',start:day(-10),due:day(10),team:['e2','e3']},
+    {id:'p6',clientId:'c4',name:'Festive season Meta ads',service:'Performance Marketing',start:day(-9),due:day(4),team:['e4','e2','e1']}];
+  const T=(id,p,title,a,d,s,pr,extra={})=>({id,projectId:p,title,assignee:a,due:day(d),status:s,priority:pr,desc:'',files:[],comments:[],doneAt:s==='done'?day(d-1):null,...extra});
+  const tasks=[
+    T('t1','p1','Write December content calendar','e3',-3,'done','high'),
+    T('t2','p1','Design 12 static posts for week 2','e2',2,'doing','med',{desc:'Use the new warm palette. 1080×1350, Telugu + English captions on 4 posts.'}),
+    T('t3','p1','Caption copy for week 2 posts','e3',1,'review','med',{files:[{name:'Week 2 captions',url:'https://docs.google.com/'}]}),
+    T('t4','p1','Shoot behind-the-kitchen reel','e1',5,'todo','med'),
+    T('t5','p2',"Edit 'Chef's special' reel (30s)",'e1',1,'client','high',{files:[{name:'Reel v2 export',url:'https://drive.google.com/'}],comments:[{by:'a1',text:'Looks great — sending to Vikram for approval.',at:'Yesterday',pub:true}]}),
+    T('t6','p2','Menu launch reel scripts','e3',-2,'done','med'),
+    T('t7','p3','Logo concepts — 3 directions','e2',3,'doing','high'),
+    T('t8','p3','Brand voice and tagline options','e3',0,'review','high'),
+    T('t9','p4','Sitemap and wireframes','e5',6,'doing','med'),
+    T('t10','p4','Homepage design','e2',12,'todo','med'),
+    T('t11','p5','Infographic: 5 signs you need a dental check-up','e2',-1,'doing','high'),
+    T('t12','p5','Awareness series copy (6 posts)','e3',-4,'done','med'),
+    T('t13','p6','Set up festive campaign in Ads Manager','e4',1,'doing','high'),
+    T('t14','p6','Ad creatives — 4 carousel sets','e2',2,'client','high',{files:[{name:'Carousel sets (Figma)',url:'https://www.figma.com/'}]}),
+    T('t15','p6','15s product video ad','e1',3,'review','high'),
+    T('t16','p6','Audience and budget plan','e4',-5,'done','med')];
+  const m=o=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+o);return iso(d)};
+  const invoices=[
+    {id:'PM-0021',clientId:'c1',desc:'Monthly retainer',amount:45000,issued:m(-5),due:m(-5),status:'Paid'},
+    {id:'PM-0022',clientId:'c2',desc:'Branding — advance',amount:60000,issued:m(-4),due:m(-4),status:'Paid'},
+    {id:'PM-0023',clientId:'c1',desc:'Monthly retainer',amount:45000,issued:m(-3),due:m(-3),status:'Paid'},
+    {id:'PM-0024',clientId:'c4',desc:'Festive shoot',amount:72000,issued:m(-3),due:m(-3),status:'Paid'},
+    {id:'PM-0025',clientId:'c3',desc:'Monthly retainer',amount:30000,issued:m(-2),due:m(-2),status:'Paid'},
+    {id:'PM-0026',clientId:'c2',desc:'Monthly retainer',amount:80000,issued:m(-2),due:m(-2),status:'Paid'},
+    {id:'PM-0027',clientId:'c1',desc:'Monthly retainer',amount:45000,issued:m(-1),due:m(-1),status:'Paid'},
+    {id:'PM-0028',clientId:'c4',desc:'Monthly retainer',amount:55000,issued:m(-1),due:m(-1),status:'Paid'},
+    {id:'PM-0029',clientId:'c1',desc:'Monthly retainer',amount:45000,issued:m(0),due:day(3),status:'Paid'},
+    {id:'PM-0030',clientId:'c2',desc:'Website — 50% advance',amount:120000,issued:day(-4),due:day(5),status:'Pending'},
+    {id:'PM-0031',clientId:'c3',desc:'Monthly retainer',amount:30000,issued:day(-20),due:day(-6),status:'Pending'},
+    {id:'PM-0032',clientId:'c4',desc:'Monthly retainer',amount:55000,issued:day(-2),due:day(12),status:'Pending'}];
+  return {version:2,users,clients,projects,tasks,invoices,
+    requests:[{id:'r1',clientId:'c1',text:'Need 3 Sankranti offer creatives + one reel for the thali combo. Can we post by the 12th?',at:'Today, 10:12 am',status:'New'}],
+    leaves:[{id:'l1',userId:'e1',from:day(8),to:day(9),reason:'Family function',status:'Pending'}],
+    activity:[{at:'Today, 11:40 am',text:'Sneha Kulkarni submitted “Brand voice and tagline options” for review'},{at:'Today, 10:12 am',text:'Spice Route Kitchen sent a new request'},{at:'Yesterday',text:'Admin sent “Chef\'s special reel” to the client'},{at:'Yesterday',text:'Invoice PM-0029 marked paid'}]};
+}
+
+const KEY='prism-media-v1';
+const CFG=window.PRISM_CONFIG||{};const LIVE=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);
+const emptyDb=()=>({version:2,users:[],clients:[],projects:[],tasks:[],invoices:[],requests:[],leaves:[],activity:[]});
+let db,session,sb=null;
+if(LIVE){db=emptyDb()}else{
+try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+if(!db)db=seed();
+if(db.version!==2){const s0=seed();for(const u of db.users){const m=s0.users.find(x=>x.id===u.id);if(!u.email)u.email=m?m.email:(db.clients.find(c=>c.id===u.clientId)||{}).email||'';if(!u.phone)u.phone=m?m.phone:'';if(!u.status)u.status='approved'}if(!db.users.some(u=>u.id==='n1'))db.users.push(s0.users.find(u=>u.id==='n1'));db.version=2}
+try{session=JSON.parse(localStorage.getItem(KEY+'-s')||'null')}catch(e){}
+}
+const save=()=>{if(LIVE)return liveSave();try{localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem(KEY+'-s',JSON.stringify(session))}catch(e){}};
+const A0=()=>({mode:'in',method:'google',step:'enter',email:'',phone:'',code:'',err:'',wait:null,f:null});
+const ui={auth:A0(),view:null,proj:'',who:'',q:'',cq:'',cal:null,task:null,modal:null,menu:false,bell:false,pick:'admin'};
+
+const U=id=>db.users.find(u=>u.id===id)||{name:'—'};
+const C=id=>db.clients.find(c=>c.id===id)||{name:'—'};
+const Pj=id=>db.projects.find(p=>p.id===id)||{};
+const me=()=>U(session.uid);
+const role=()=>me().role;
+const emps=()=>db.users.filter(u=>u.role==='employee'&&u.status!=='rejected');
+const initials=n=>n.replace(/^Dr\.\s*/,'').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const av=id=>{const u=U(id);const i=db.users.indexOf(u);return `<span class="av" title="${esc(u.name)}" style="background:${COLORS[(i<0?0:i)%COLORS.length]}">${esc(initials(u.name||'?'))}</span>`};
+const badge=s=>`<span class="badge s-${s}">${ST[s]}</span>`;
+const dueTag=(d,done)=>{if(done)return `<span class="due">${fmtD(d)}</span>`;const n=diff(d);const cls=n<0?'late':n<=2?'soon':'';const t=n<0?`${-n}d overdue`:n===0?'Due today':n===1?'Tomorrow':fmtD(d);return `<span class="due ${cls}">${t}</span>`};
+const log=t=>{db.activity.unshift({id:uid('a'),at:stamp(),text:t});db.activity=db.activity.slice(0,30)};
+const toast=t=>{document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2400)};
+
+function myTasks(){const r=role();
+  if(r==='admin')return db.tasks;
+  if(r==='employee')return db.tasks.filter(t=>t.assignee===session.uid);
+  const pids=db.projects.filter(p=>p.clientId===me().clientId).map(p=>p.id);
+  return db.tasks.filter(t=>pids.includes(t.projectId)&&(t.status==='client'||t.status==='done'))}
+function myProjects(){const r=role();
+  if(r==='admin')return db.projects;
+  if(r==='employee')return db.projects.filter(p=>p.team.includes(session.uid));
+  return db.projects.filter(p=>p.clientId===me().clientId)}
+const prog=p=>{const ts=db.tasks.filter(t=>t.projectId===p.id);return ts.length?Math.round(ts.filter(t=>t.status==='done').length/ts.length*100):0};
+const invStatus=i=>i.status==='Paid'?'Paid':diff(i.due)<0?'Overdue':'Pending';
+
+const NAV={
+  admin:[['dashboard','Dashboard','grid'],['clients','Clients','brief'],['projects','Projects','folder'],['tasks','Tasks','board'],['approvals','Approvals','check'],['calendar','Calendar','cal'],['team','Team','users'],['access','Access','user'],['finance','Finance','money'],['reports','Reports','chart']],
+  employee:[['home','My work','grid'],['tasks','My tasks','board'],['projects','Projects','folder'],['calendar','Calendar','cal'],['leave','Leave','leave']],
+  client:[['overview','Overview','grid'],['reviews','Reviews','check'],['requests','Requests','inbox'],['invoices','Invoices','money']]};
+const TITLES={access:'Access requests',dashboard:'Dashboard',clients:'Clients',projects:'Projects',tasks:'Tasks',approvals:'Approvals',calendar:'Calendar',team:'Team',finance:'Finance',reports:'Reports',home:'My work',leave:'Leave',overview:'Overview',reviews:'Reviews',requests:'Requests',invoices:'Invoices'};
+
+function alerts(){const r=role(),a=[];
+  if(r==='admin'){
+    db.users.filter(u=>u.status==='pending').forEach(u=>a.push({t:`${u.name} wants access`,s:`${u.want==='client'?'Client':'Team member'} · ${u.reqAt||''}`,go:'access'}));
+    db.tasks.filter(t=>t.status==='review').forEach(t=>a.push({t:`Review “${t.title}”`,s:U(t.assignee).name,go:'approvals'}));
+    db.requests.filter(q=>q.status==='New').forEach(q=>a.push({t:`New request from ${C(q.clientId).name}`,s:q.at,go:'approvals'}));
+    db.invoices.filter(i=>invStatus(i)==='Overdue').forEach(i=>a.push({t:`${i.id} is overdue`,s:`${C(i.clientId).name} · ${inr(i.amount)}`,go:'finance'}));
+    db.leaves.filter(l=>l.status==='Pending').forEach(l=>a.push({t:`Leave request: ${U(l.userId).name}`,s:`${fmtD(l.from)} – ${fmtD(l.to)}`,go:'team'}));
+  }else if(r==='employee'){
+    myTasks().filter(t=>t.status!=='done'&&t.status!=='client'&&t.status!=='review'&&diff(t.due)<=2).forEach(t=>a.push({t:t.title,s:diff(t.due)<0?'Overdue':'Due '+fmtD(t.due),go:'tasks'}));
+  }else{
+    myTasks().filter(t=>t.status==='client').forEach(t=>a.push({t:`Ready for your review: ${t.title}`,s:Pj(t.projectId).name,go:'reviews'}));
+  }return a}
+const navCount=v=>{if(v==='access')return db.users.filter(u=>u.status==='pending').length;if(v==='approvals')return db.tasks.filter(t=>t.status==='review').length+db.requests.filter(q=>q.status==='New').length;if(v==='reviews')return myTasks().filter(t=>t.status==='client').length;return 0};
+
+function render(){
+  const root=$('#root');
+  if(session){const su=db.users.find(u=>u.id===session.uid);if(!su||su.status!=='approved'){if(su)ui.auth.wait=su.id;session=null}}
+  if(!session){root.innerHTML=loginView();return}
+  const r=role();if(!ui.view||!NAV[r].some(n=>n[0]===ui.view))ui.view=NAV[r][0][0];
+  const m=me(),al=alerts();
+  root.innerHTML=`<div class="app">
+  <div class="shade ${ui.menu?'open':''}" data-act="menu"></div>
+  <aside class="side ${ui.menu?'open':''}"><div class="brand">${logo()}Prism Media</div>
+    ${NAV[r].map(([v,l,i])=>{const n=navCount(v);return `<button class="nav ${ui.view===v?'on':''}" data-act="go" data-v="${v}">${ic(i)}${l}${n?`<span class="n">${n}</span>`:''}</button>`}).join('')}
+    <div class="me">${av(m.id)}<div style="flex:1"><b style="color:#fff">${esc(m.name)}</b><small>${esc(m.title)}</small></div><button class="nav" style="width:44px;padding:0;justify-content:center" data-act="logout" title="Sign out" aria-label="Sign out">${ic('out')}</button></div>
+  </aside>
+  <div class="main"><div class="top"><button class="ib menu" data-act="menu" aria-label="Menu">${ic('menu')}</button><h1>${TITLES[ui.view]}</h1><div class="sp"></div>
+    ${r!=='client'&&['tasks','projects','clients','finance','home'].includes(ui.view)?addBtn():''}
+    <button class="ib" data-act="bell" aria-label="Notifications">${ic('bell')}${al.length?'<span class="dot"></span>':''}</button></div>
+    ${ui.bell?`<div class="pop"><div class="row sb" style="padding:8px 0"><b>Notifications</b><small class="mute">${al.length}</small></div><div class="list">${al.length?al.map(a=>`<div class="li" style="cursor:pointer" data-act="go" data-v="${a.go}"><div class="t">${esc(a.t)}<br><small>${esc(a.s)}</small></div></div>`).join(''):'<p class="mute">You’re all caught up.</p>'}</div></div>`:''}
+    <div class="page">${VIEWS[ui.view]()}</div></div></div>
+  ${ui.task?drawer():''}${ui.modal?`<div class="ov" data-act="close-bg"><form class="modal" id="mf">${ui.modal.html}</form></div>`:''}`;
+  bindDrag();ui.anim=false;
+}
+const addBtn=()=>{const v=ui.view,r=role();
+  if(v==='tasks'&&r==='admin')return `<button class="btn pri" data-act="new-task">${ic('plus')}New task</button>`;
+  if(v==='projects'&&r==='admin')return `<button class="btn pri" data-act="new-project">${ic('plus')}New project</button>`;
+  if(v==='clients')return `<button class="btn pri" data-act="new-client">${ic('plus')}Add client</button>`;
+  if(v==='finance')return `<button class="btn pri" data-act="new-invoice">${ic('plus')}New invoice</button>`;
+  if(v==='home')return `<button class="btn" data-act="new-leave">${ic('leave')}Request leave</button>`;
+  return ''};
+
+const VIEWS={};
+const digits=x=>String(x||'').replace(/\D/g,'').slice(-10);
+const fmtPh=p=>p?`+91 ${p.slice(0,5)} ${p.slice(5)}`:'—';
+const mask=p=>`+91 ${p.slice(0,2)}xxx x${p.slice(6)}`;
+const byEmail=e=>db.users.find(u=>(u.email||'').toLowerCase()===e.toLowerCase());
+const byPhone=p=>db.users.find(u=>u.phone===p);
+function finish(u){const A=ui.auth;if(u.status==='approved'){session={uid:u.id};ui.auth=A0();ui.view=null;ui.proj=ui.who=ui.q='';save();render();toast(`Welcome, ${u.name.split(' ')[0]}`)}else{A.wait=u.id;render()}}
+function authSubmit(){if(LIVE)return liveAuth();const A=ui.auth;A.err='';
+  if(A.mode==='up'){const f={n:v('su-n'),e:v('su-e').toLowerCase(),p:digits(v('su-p')),as:document.querySelector('[name=su-as]:checked')?.value||'employee',x:v('su-x')};A.f=f;
+    if(!f.n)A.err='Please enter your full name.';
+    else if(!/^[^\s@]+@gmail\.com$/.test(f.e))A.err='Use a Gmail address (ends with @gmail.com).';
+    else if(!/^[6-9]\d{9}$/.test(f.p))A.err='Enter a valid 10-digit Indian mobile number.';
+    else if(!f.x)A.err=f.as==='client'?'Please enter your business name.':'Please enter your role.';
+    else{const ex=byEmail(f.e)||byPhone(f.p);if(ex){if(ex.status==='approved')A.err='This Gmail or number already has access. Sign in instead.';else{A.wait=ex.id}}
+      else{const u={id:uid('n'),name:f.n,role:'pending',want:f.as,email:f.e,phone:f.p,status:'pending',reqAt:stamp(),via:'Sign-up form'};if(f.as==='client')u.business=f.x;else u.title=f.x;db.users.push(u);log(`${u.name} requested access as ${f.as==='client'?'a client':'a team member'}`);save();A.wait=u.id}}
+    render();return}
+  if(A.method==='google'){A.email=v('a-email');const u=A.email&&byEmail(A.email);if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(A.email))A.err='Enter your Gmail address.';else if(!u)A.err='No account uses this Gmail yet. Request access below.';else return finish(u);render();return}
+  if(A.step==='enter'){A.phone=digits(v('a-phone'));const u=byPhone(A.phone);if(!/^[6-9]\d{9}$/.test(A.phone))A.err='Enter a valid 10-digit mobile number.';else if(!u)A.err='No account uses this number yet. Request access below.';else{A.uid=u.id;A.code=String(Math.floor(1e5+Math.random()*9e5));A.step='otp'}render();setTimeout(()=>$('#a-otp')?.focus(),0);return}
+  if(v('a-otp')===A.code)return finish(U(A.uid));A.err='That code doesn’t match. Check it and try again.';render()}
+function loginView(){const A=ui.auth;let body;
+  const err=A.err?`<p class="aerr" role="alert">${esc(A.err)}</p>`:'';
+  if(A.complete){body=completeView()}else if(A.wait){const u=U(A.wait);const rej=u.status==='rejected';
+    body=`<div class="wait"><span class="ico" style="width:56px;height:56px;${rej?'background:#fdecec;color:var(--bad)':''}">${ic(rej?'x':'leave')}</span>
+    <h2 style="font-size:26px">${rej?'Access not approved':'Request sent to the admin'}</h2>
+    <p class="mute" style="margin:0">${rej?'The Prism Media admin hasn’t given this account access. If you think that’s a mistake, contact the admin.':`Thanks, ${esc(u.name.split(' ')[0])}. You’ll be able to sign in as soon as the admin approves your account.`}</p>
+    <dl class="meta"><dt>Gmail</dt><dd>${esc(u.email)}</dd><dt>Mobile</dt><dd>${fmtPh(u.phone)}</dd><dt>Status</dt><dd><span class="badge ${rej?'s-bad':'s-review'}">${rej?'Rejected':'Pending approval'}</span></dd></dl>
+    <div class="row wrap">${rej?'':'<button class="btn pri" data-act="a-check">Check status</button>'}<button class="btn" data-act="a-mode" data-v="in">Back to sign in</button></div></div>`}
+  else if(A.mode==='up'){const f=A.f||{};const cl=f.as==='client';
+    body=`<div><h2 style="font-size:28px">Request access</h2><p class="mute" style="margin:.4em 0 0">The admin reviews every request before you can sign in.</p></div>
+    <form id="auth" class="aform" novalidate>${err}
+    ${field('su-n','Full name',`<input class="inp" id="su-n" autocomplete="name" value="${esc(f.n||'')}">`)}
+    ${field('su-e','Gmail address',`<input class="inp" id="su-e" type="email" autocomplete="email" placeholder="you@gmail.com" value="${esc(f.e||'')}">`)}
+    ${field('su-p','Mobile number',`<div class="cc"><span>+91</span><input class="inp" id="su-p" inputmode="numeric" autocomplete="tel-national" maxlength="11" placeholder="98765 43210" value="${esc(f.p||'')}"></div>`)}
+    <div class="fld"><label>Joining as</label><div class="chips"><label><input type="radio" name="su-as" value="employee" ${cl?'':'checked'}>Team member</label><label><input type="radio" name="su-as" value="client" ${cl?'checked':''}>Client</label></div></div>
+    <div class="fld"><label id="su-x-l" for="su-x">${cl?'Business name':'Your role'}</label><input class="inp" id="su-x" placeholder="${cl?'e.g. Spice Route Kitchen':'e.g. Video editor'}" value="${esc(f.x||'')}"></div>
+    <button class="btn pri big" type="submit">${ic('send')}Send request</button></form>
+    <p class="mute" style="margin:0">Already approved? <button class="lnk" data-act="a-mode" data-v="in">Sign in</button></p>`}
+  else{const ph=A.method==='phone';
+    body=`<div><h2 style="font-size:28px">Sign in</h2><p class="mute" style="margin:.4em 0 0">Use the Gmail or mobile number you registered with.</p></div>
+    <div class="seg" role="tablist"><button role="tab" aria-selected="${!ph}" data-act="a-method" data-v="google">${ic('mail')}Gmail</button><button role="tab" aria-selected="${ph}" data-act="a-method" data-v="phone">${ic('phone')}Mobile number</button></div>
+    <form id="auth" class="aform" novalidate>${err}${!ph&&LIVE?`<button class="btn pri big" type="submit">${ic('mail')}Continue with Google</button><p class="note" style="margin:0">You’ll choose your Gmail account on Google’s sign-in screen.</p>`:!ph?`${field('a-email','Gmail address',`<input class="inp" id="a-email" type="email" autocomplete="email" placeholder="you@gmail.com" value="${esc(A.email)}">`)}<button class="btn pri big" type="submit">Continue with Gmail</button>`
+     :A.step==='enter'?`${field('a-phone','Mobile number',`<div class="cc"><span>+91</span><input class="inp" id="a-phone" inputmode="numeric" autocomplete="tel-national" maxlength="11" placeholder="98765 43210" value="${esc(A.phone)}"></div>`)}<button class="btn pri big" type="submit">Send OTP</button>`
+     :`<p style="margin:0">Enter the 6-digit code sent to <b>${mask(A.phone)}</b></p>${LIVE?'':`<div class="demo-otp">Demo mode — no SMS is sent. Your code is <b>${A.code}</b></div>`}${field('a-otp','One-time code',`<input class="inp otp" id="a-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">`)}<button class="btn pri big" type="submit">Verify and sign in</button><div class="row sb"><button type="button" class="lnk" data-act="a-change">Change number</button><button type="button" class="lnk" data-act="a-resend">Resend code</button></div>`}</form>
+    ${LIVE?'<p class="mute" style="margin:0">New here? Sign in with your Gmail or mobile number, add a few details, and the admin will approve your access.</p>':'<p class="mute" style="margin:0">New to Prism Media? <button class="lnk" data-act="a-mode" data-v="up">Request access</button></p>'}
+    ${LIVE?'':`<details class="demo"><summary>Demo accounts</summary><div class="list">${[['Admin','prismmedia.admin@gmail.com','9000000001'],['Team member','ananya.rao@gmail.com','9000000002'],['Client','vikram@spiceroute.in','9848012345'],['Pending approval','priya.designs@gmail.com','9876543210']].map(([r,e,p])=>`<div class="li"><div class="t"><b style="font-weight:500">${r}</b><br><small>${e} · ${fmtPh(p)}</small></div><button class="btn sm" data-act="demo" data-e="${e}">Gmail</button><button class="btn sm" data-act="demo" data-p="${p}">Mobile</button></div>`).join('')}</div></details>`}`}
+  return `<div class="login"><section class="hero"><div class="brand">${logo()}Prism Media</div>${logo(true)}<div><h1>Every client, project and deadline in one place.</h1><p>The Prism Media workspace for the team, the work and the people we make it for.</p></div></section><section class="signin">${body}</section></div>`}
+
+/* ---------- access requests (admin) ---------- */
+const stBadge=u=>u.status==='approved'?'<span class="badge s-done">Active</span>':u.status==='pending'?'<span class="badge s-review">Pending</span>':'<span class="badge s-bad">No access</span>';
+const roleName=u=>u.role==='admin'?'Admin':u.role==='employee'?'Team member':u.role==='client'?'Client':(u.want==='client'?'Client (requested)':'Team member (requested)');
+VIEWS.access=()=>{const pend=db.users.filter(u=>u.status==='pending'),rest=db.users.filter(u=>u.status!=='pending'&&u.id!==session.uid);
+  return `<div class="card" style="margin-bottom:16px"><h3>Waiting for your approval <span class="badge s-review">${pend.length}</span></h3>
+  ${pend.length?`<div class="grid g2">${pend.map(u=>{const cl=u.want==='client';return `<div class="req"><div class="row">${av(u.id)}<div style="flex:1"><b>${esc(u.name)}</b><br><small class="mute">Requested ${esc(u.reqAt||'')} · via ${esc(u.via||'sign-up')}</small></div></div>
+   <dl class="meta"><dt>Gmail</dt><dd>${esc(u.email)}</dd><dt>Mobile</dt><dd>${fmtPh(u.phone)}</dd><dt>Wants</dt><dd>${cl?`Client access — ${esc(u.business||'')}`:`Team member — ${esc(u.title||'')}`}</dd></dl>
+   <div class="f2">${field('ap-role-'+u.id,'Give access as',`<select class="inp" id="ap-role-${u.id}">${opt([['employee','Team member'],['client','Client']],u.want)}</select>`)}
+   ${cl?field('ap-client-'+u.id,'Link to client',`<select class="inp" id="ap-client-${u.id}"><option value="new">New client: ${esc(u.business||u.name)}</option>${opt(db.clients.map(c=>[c.id,c.name]))}</select>`):field('ap-title-'+u.id,'Job title',`<input class="inp" id="ap-title-${u.id}" value="${esc(u.title||'')}">`)}</div>
+   <div class="row wrap" style="justify-content:flex-end"><button class="btn" data-act="reject" data-id="${u.id}">Reject</button><button class="btn ok" data-act="approve" data-id="${u.id}">Approve</button></div></div>`}).join('')}</div>`:'<div class="empty">No one is waiting. New sign-up requests will show up here.</div>'}</div>
+  <div class="card" style="padding:18px 10px"><h3 style="padding:0 8px">Everyone with an account</h3><table class="stack"><thead><tr><th>Name</th><th>Gmail</th><th>Mobile</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>
+  ${rest.map(u=>`<tr><td><div class="row">${av(u.id)}<span>${esc(u.name)}<br><small class="mute">${esc(u.title||'')}</small></span></div></td><td>${esc(u.email||'—')}</td><td style="white-space:nowrap">${fmtPh(u.phone)}</td><td>${roleName(u)}</td><td>${stBadge(u)}</td><td>${u.status==='approved'?`<button class="btn sm" data-act="revoke" data-id="${u.id}">Remove access</button>`:`<button class="btn sm" data-act="restore" data-id="${u.id}">Restore</button>`}</td></tr>`).join('')}</tbody></table></div>`};
+
+/* ---------- admin views ---------- */
+VIEWS.dashboard=()=>{
+  const open=db.tasks.filter(t=>t.status!=='done'),rev=db.tasks.filter(t=>t.status==='review');
+  const outs=db.invoices.filter(i=>i.status!=='Paid'),od=outs.filter(i=>invStatus(i)==='Overdue');
+  const week=open.filter(t=>diff(t.due)<=7).sort((a,b)=>a.due.localeCompare(b.due));
+  const load=emps().map(e=>({e,n:open.filter(t=>t.assignee===e.id).length}));const mx=Math.max(1,...load.map(l=>l.n));
+  const reqs=db.requests.filter(q=>q.status==='New');
+  return `<div class="kpis">
+   <div class="kpi hl"><small>Awaiting your review</small><b>${rev.length}</b><span>${reqs.length} new client request${reqs.length===1?'':'s'}</span></div>
+   <div class="kpi"><small>Open tasks</small><b>${open.length}</b><span>${open.filter(t=>diff(t.due)<0).length} overdue</span></div>
+   <div class="kpi"><small>Active clients</small><b>${db.clients.filter(c=>c.status==='Active').length}</b><span>${db.projects.length} projects running</span></div>
+   <div class="kpi"><small>Outstanding</small><b>${inr(outs.reduce((s,i)=>s+i.amount,0))}</b><span>${od.length} overdue invoice${od.length===1?'':'s'}</span></div></div>
+  <div class="grid g2">
+   <div class="card"><h3>Due in the next 7 days <button class="btn sm ghost" data-act="go" data-v="tasks">Open board</button></h3><div class="list">${week.length?week.slice(0,7).map(taskLi).join(''):'<div class="empty">Nothing due this week.</div>'}</div></div>
+   <div class="card"><h3>Team workload <small class="mute">open tasks</small></h3><div class="list">${load.map(({e,n})=>`<div class="li">${av(e.id)}<div class="t"><div class="row sb"><span>${esc(e.name)}</span><b>${n}</b></div><div class="bar" style="margin-top:6px"><i style="width:${n/mx*100}%;${n>=4?'background:var(--warn)':''}"></i></div></div></div>`).join('')}</div></div>
+   <div class="card"><h3>Projects at a glance</h3><div class="list">${db.projects.map(p=>`<div class="li"><div class="t"><div class="row sb"><span><b>${esc(p.name)}</b> <small>· ${esc(C(p.clientId).name)}</small></span>${dueTag(p.due)}</div><div class="bar" style="margin-top:6px"><i style="width:${prog(p)}%"></i></div></div></div>`).join('')}</div></div>
+   <div class="card"><h3>Client requests & activity</h3><div class="list">${reqs.map(q=>`<div class="li"><span class="ico">${ic('inbox')}</span><div class="t"><b>${esc(C(q.clientId).name)}</b><br><small>${esc(q.text)}</small></div><button class="btn sm" data-act="req-task" data-id="${q.id}">Make task</button></div>`).join('')}
+    ${db.activity.slice(0,6).map(a=>`<div class="li"><div class="t">${esc(a.text)}<br><small>${esc(a.at)}</small></div></div>`).join('')}</div></div>
+  </div><p class="note" style="margin-top:14px">Sample data — clients, people and figures are placeholders for you to replace.</p>`};
+const taskLi=t=>`<div class="li" style="cursor:pointer" data-act="open" data-id="${t.id}">${av(t.assignee)}<div class="t"><b style="font-weight:500">${esc(t.title)}</b><br><small>${esc(C(Pj(t.projectId).clientId).name)} · ${esc(Pj(t.projectId).name)}</small></div><div style="text-align:right">${dueTag(t.due,t.status==='done')}<br>${badge(t.status)}</div></div>`;
+
+VIEWS.clients=()=>{const q=ui.cq.toLowerCase();const list=db.clients.filter(c=>(c.name+c.industry+c.contact).toLowerCase().includes(q));
+  return `<div class="tools"><div class="search">${ic('search')}<input class="inp" id="cq" placeholder="Search clients" value="${esc(ui.cq)}"></div><span class="mute">${list.length} client${list.length===1?'':'s'}</span></div>
+  <div class="card" style="padding:4px 8px"><table class="stack"><thead><tr><th>Client</th><th>Industry</th><th>Services</th><th>Contact</th><th class="num">Retainer / mo</th><th>Projects</th><th>Status</th></tr></thead><tbody>
+  ${list.map(c=>`<tr class="click" data-act="edit-client" data-id="${c.id}"><td><b>${esc(c.name)}</b></td><td>${esc(c.industry)}</td><td><div class="chips" style="gap:4px">${c.services.map(s=>`<span class="tag">${esc(SHORT[s]||s)}</span>`).join('')}</div></td><td>${esc(c.contact)}<br><small class="mute">${esc(c.phone)}</small></td><td class="num">${inr(c.retainer)}</td><td>${db.projects.filter(p=>p.clientId===c.id).length}</td><td><span class="badge ${c.status==='Active'?'s-done':'s-todo'}">${esc(c.status)}</span></td></tr>`).join('')}
+  </tbody></table>${list.length?'':'<div class="empty">No clients match.</div>'}</div>`};
+
+VIEWS.projects=()=>{const ps=myProjects();
+  return ps.length?`<div class="grid g3">${ps.map(p=>{const ts=db.tasks.filter(t=>t.projectId===p.id);const pc=prog(p);
+  return `<div class="card" style="display:grid;gap:12px"><div class="row sb"><span class="tag">${esc(SHORT[p.service]||p.service)}</span>${dueTag(p.due,pc===100)}</div>
+   <div><h3 style="margin:0;font-size:17px">${esc(p.name)}</h3><small class="mute">${esc(C(p.clientId).name)}</small></div>
+   <div><div class="row sb" style="font-size:13px;margin-bottom:6px"><span class="mute">${ts.filter(t=>t.status==='done').length} of ${ts.length} tasks done</span><b>${pc}%</b></div><div class="bar"><i style="width:${pc}%"></i></div></div>
+   <div class="row sb"><div class="avs">${p.team.map(av).join('')}</div><button class="btn sm" data-act="proj-board" data-id="${p.id}">View tasks</button></div></div>`}).join('')}</div>`:'<div class="empty">No projects yet.</div>'};
+
+VIEWS.tasks=()=>{const r=role();let ts=myTasks();
+  if(ui.proj)ts=ts.filter(t=>t.projectId===ui.proj);if(ui.who)ts=ts.filter(t=>t.assignee===ui.who);
+  if(ui.q)ts=ts.filter(t=>t.title.toLowerCase().includes(ui.q.toLowerCase()));
+  return `<div class="tools"><div class="search">${ic('search')}<input class="inp" id="tq" placeholder="Search tasks" value="${esc(ui.q)}"></div>
+  <select class="inp" id="fp" aria-label="Project"><option value="">All projects</option>${myProjects().map(p=>`<option value="${p.id}" ${ui.proj===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
+  ${r==='admin'?`<select class="inp" id="fw" aria-label="Assignee"><option value="">Everyone</option>${emps().map(e=>`<option value="${e.id}" ${ui.who===e.id?'selected':''}>${esc(e.name)}</option>`).join('')}</select>`:''}
+  <span class="note">Drag cards between columns${r==='employee'?' (you can move up to Internal review)':''}.</span></div>
+  <div class="board">${ORDER.map(s=>{const col=ts.filter(t=>t.status===s).sort((a,b)=>a.due.localeCompare(b.due));
+   return `<section class="col" data-col="${s}"><header>${badge(s)}<span class="mute">${col.length}</span></header>${col.map(card).join('')||'<p class="note" style="padding:0 6px">No tasks</p>'}</section>`}).join('')}</div>`};
+const card=t=>{const p=Pj(t.projectId);const can=role()==='admin'||(role()==='employee'&&['todo','doing'].includes(t.status));
+  return `<article class="tc ${t.priority==='high'?'pri-high':''}" data-act="open" data-id="${t.id}" draggable="${can}" data-drag="${t.id}"><small class="mute">${esc(C(p.clientId).name)}</small><b>${esc(t.title)}</b>
+  <div class="row sb">${av(t.assignee)}<span class="row" style="gap:8px">${t.files.length?`<small class="mute">${ic('link').replace('<svg','<svg width="14" height="14"')} ${t.files.length}</small>`:''}${dueTag(t.due,t.status==='done')}</span></div></article>`};
+
+VIEWS.approvals=()=>{const rev=db.tasks.filter(t=>t.status==='review'),cli=db.tasks.filter(t=>t.status==='client'),reqs=db.requests.filter(q=>q.status==='New');
+  const block=(t,acts)=>`<div class="li"><div class="t" style="cursor:pointer" data-act="open" data-id="${t.id}"><b style="font-weight:500">${esc(t.title)}</b><br><small>${esc(C(Pj(t.projectId).clientId).name)} · by ${esc(U(t.assignee).name)} · ${t.files.length} file${t.files.length===1?'':'s'}</small></div>${acts}</div>`;
+  return `<div class="grid g2"><div class="card"><h3>Internal review <span class="badge s-review">${rev.length}</span></h3><div class="list">${rev.length?rev.map(t=>block(t,`<div class="row wrap" style="justify-content:flex-end"><button class="btn sm" data-act="changes" data-id="${t.id}">Request changes</button><button class="btn sm pri" data-act="to-client" data-id="${t.id}">Approve → client</button></div>`)).join(''):'<div class="empty">Nothing waiting for you.</div>'}</div></div>
+  <div class="card"><h3>Waiting on clients <span class="badge s-client">${cli.length}</span></h3><div class="list">${cli.length?cli.map(t=>block(t,`<button class="btn sm" data-act="client-ok" data-id="${t.id}" title="Record an approval the client gave you by phone or WhatsApp">Mark approved</button>`)).join(''):'<div class="empty">No deliverables with clients.</div>'}</div></div>
+  <div class="card"><h3>Client requests</h3><div class="list">${db.requests.length?db.requests.map(q=>`<div class="li"><div class="t"><b>${esc(C(q.clientId).name)}</b> <small>· ${esc(q.at)}</small><br><small>${esc(q.text)}</small></div>${q.status==='New'?`<button class="btn sm pri" data-act="req-task" data-id="${q.id}">Make task</button>`:`<span class="badge s-done">${esc(q.status)}</span>`}</div>`).join(''):'<div class="empty">No requests.</div>'}</div></div></div>`};
+
+VIEWS.calendar=()=>{const now=new Date();if(!ui.cal)ui.cal={y:now.getFullYear(),m:now.getMonth()};const {y,m}=ui.cal;
+  const first=new Date(y,m,1),start=new Date(y,m,1-((first.getDay()+6)%7));const ts=myTasks(),ps=myProjects(),t0=today();let cells='';
+  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=iso(d);
+    const ev=ts.filter(t=>t.due===k).map(t=>`<button class="ev s-${t.status}" data-act="open" data-id="${t.id}" title="${esc(t.title)}">${esc(t.title)}</button>`).join('')+ps.filter(p=>p.due===k).map(p=>`<span class="ev" style="background:var(--ink);color:var(--bg)" title="Project deadline">◆ ${esc(p.name)}</span>`).join('');
+    cells+=`<div class="d ${d.getMonth()!==m?'out':''} ${k===t0?'today':''}"><span class="dn">${d.getDate()}</span>${ev}</div>`}
+  return `<div class="tools"><button class="btn" data-act="cal" data-v="-1" aria-label="Previous month">‹</button><h2 style="font-size:20px;min-width:180px;text-align:center">${first.toLocaleDateString('en-IN',{month:'long',year:'numeric'})}</h2><button class="btn" data-act="cal" data-v="1" aria-label="Next month">›</button><button class="btn ghost" data-act="cal" data-v="0">Today</button></div>
+  <div class="cal">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="h">${d}</div>`).join('')}${cells}</div><p class="note">Task deadlines are coloured by status; ◆ marks a project deadline.</p>`};
+
+const stats=e=>{const mine=db.tasks.filter(t=>t.assignee===e.id),done=mine.filter(t=>t.status==='done');const ontime=done.filter(t=>t.doneAt<=t.due).length;
+  return {open:mine.length-done.length,done:done.length,rate:done.length?Math.round(ontime/done.length*100):null,over:mine.filter(t=>t.status!=='done'&&diff(t.due)<0).length}};
+VIEWS.team=()=>`<div class="grid g3" style="margin-bottom:16px">${emps().map(e=>{const s=stats(e);return `<div class="card"><div class="row">${av(e.id)}<div><b>${esc(e.name)}</b><br><small class="mute">${esc(e.title)}</small></div></div>
+  <div class="row sb" style="margin-top:14px;text-align:center">${[['Open',s.open],['Done',s.done],['On time',s.rate==null?'—':s.rate+'%'],['Overdue',s.over]].map(([l,v])=>`<div><b style="font:600 20px Sora">${v}</b><br><small class="mute">${l}</small></div>`).join('')}</div></div>`}).join('')}
+  <button class="card" style="border-style:dashed;display:grid;place-items:center;color:var(--mute);min-height:130px" data-act="new-member">${ic('plus').replace('<svg','<svg width="22" height="22"')}Add team member</button></div>
+  <div class="card"><h3>Leave requests</h3>${leaveTable(db.leaves,true)}</div>`;
+const leaveTable=(ls,admin)=>ls.length?`<table class="stack"><thead><tr><th>Person</th><th>Dates</th><th>Reason</th><th>Status</th>${admin?'<th></th>':''}</tr></thead><tbody>${ls.map(l=>`<tr><td>${esc(U(l.userId).name)}</td><td>${fmtD(l.from)} – ${fmtD(l.to)}</td><td>${esc(l.reason)}</td><td><span class="badge ${l.status==='Approved'?'s-done':l.status==='Declined'?'s-bad':'s-review'}">${l.status}</span></td>${admin?`<td>${l.status==='Pending'?`<div class="row"><button class="btn sm" data-act="leave" data-id="${l.id}" data-v="Declined">Decline</button><button class="btn sm ok" data-act="leave" data-id="${l.id}" data-v="Approved">Approve</button></div>`:''}</td>`:''}</tr>`).join('')}</tbody></table>`:'<div class="empty">No leave requests.</div>';
+
+const invTable=(list,admin)=>`<div class="scroll"><table class="stack"><thead><tr><th>Invoice</th>${admin?'<th>Client</th>':''}<th>For</th><th>Due</th><th class="num">Amount</th><th>Status</th>${admin?'<th></th>':''}</tr></thead><tbody>
+  ${list.map(i=>{const s=invStatus(i);return `<tr><td><b>${esc(i.id)}</b></td>${admin?`<td>${esc(C(i.clientId).name)}</td>`:''}<td>${esc(i.desc)}</td><td>${fmtD(i.due)}</td><td class="num">${inr(i.amount)}</td><td><span class="badge ${s==='Paid'?'s-done':s==='Overdue'?'s-bad':'s-review'}">${s}</span></td>${admin?`<td>${s!=='Paid'?`<button class="btn sm" data-act="paid" data-id="${esc(i.id)}">Mark paid</button>`:''}</td>`:''}</tr>`}).join('')}</tbody></table></div>`;
+VIEWS.finance=()=>{const inv=[...db.invoices].sort((a,b)=>b.issued.localeCompare(a.issued));const ym=iso(new Date()).slice(0,7);
+  const coll=inv.filter(i=>i.status==='Paid'&&i.issued.startsWith(ym)).reduce((s,i)=>s+i.amount,0);
+  const pend=inv.filter(i=>invStatus(i)==='Pending').reduce((s,i)=>s+i.amount,0),od=inv.filter(i=>invStatus(i)==='Overdue').reduce((s,i)=>s+i.amount,0);
+  const months=[];for(let k=5;k>=0;k--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-k);const key=iso(d).slice(0,7);months.push({l:d.toLocaleDateString('en-IN',{month:'short'}),v:inv.filter(i=>i.status==='Paid'&&i.issued.startsWith(key)).reduce((s,i)=>s+i.amount,0)})}
+  const mx=Math.max(1,...months.map(x=>x.v));
+  return `<div class="kpis"><div class="kpi hl"><small>Collected this month</small><b>${inr(coll)}</b><span>from paid invoices</span></div><div class="kpi"><small>Pending</small><b>${inr(pend)}</b><span>not yet due</span></div><div class="kpi"><small>Overdue</small><b style="color:var(--bad)">${inr(od)}</b><span>follow up today</span></div><div class="kpi"><small>Monthly retainers</small><b>${inr(db.clients.filter(c=>c.status==='Active').reduce((s,c)=>s+Number(c.retainer||0),0))}</b><span>${db.clients.length} clients</span></div></div>
+  <div class="card" style="margin-bottom:16px"><h3>Revenue collected, last 6 months</h3><div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;align-items:end;height:200px">${months.map(x=>`<div style="display:grid;gap:6px;align-content:end;height:100%;text-align:center"><small style="white-space:nowrap">${x.v?'₹'+Math.round(x.v/1000)+'k':''}</small><div style="height:${Math.max(2,x.v/mx*150)}px;background:var(--acc);border-radius:6px 6px 0 0"></div><small class="mute">${x.l}</small></div>`).join('')}</div></div>
+  <div class="card" style="padding:4px 8px">${invTable(inv,true)}</div>`};
+
+VIEWS.reports=()=>{const done=db.tasks.filter(t=>t.status==='done');const byC=db.clients.map(c=>({c,v:db.invoices.filter(i=>i.clientId===c.id&&i.status==='Paid').reduce((s,i)=>s+i.amount,0)})).sort((a,b)=>b.v-a.v);const mx=Math.max(1,...byC.map(x=>x.v));
+  const pipe=ORDER.map(s=>({s,n:db.tasks.filter(t=>t.status===s).length}));
+  return `<div class="kpis">${pipe.map(p=>`<div class="kpi"><small>${ST[p.s]}</small><b>${p.n}</b><span>tasks</span></div>`).join('')}</div>
+  <div class="grid g2"><div class="card" style="padding:18px 10px"><h3 style="padding:0 8px">Team performance</h3><table class="stack"><thead><tr><th>Member</th><th class="num">Open</th><th class="num">Completed</th><th class="num">On time</th><th class="num">Overdue</th></tr></thead><tbody>${emps().map(e=>{const s=stats(e);return `<tr><td><div class="row">${av(e.id)}${esc(e.name)}</div></td><td class="num">${s.open}</td><td class="num">${s.done}</td><td class="num">${s.rate==null?'—':s.rate+'%'}</td><td class="num" style="${s.over?'color:var(--bad);font-weight:600':''}">${s.over}</td></tr>`}).join('')}</tbody></table></div>
+  <div class="card"><h3>Revenue by client <small class="mute">paid, all time</small></h3><div class="list">${byC.map(x=>`<div class="li"><div class="t"><div class="row sb"><span>${esc(x.c.name)}</span><b>${inr(x.v)}</b></div><div class="bar" style="margin-top:6px"><i style="width:${x.v/mx*100}%"></i></div></div></div>`).join('')}</div><p class="note">${done.length} tasks completed across ${db.projects.length} projects.</p></div></div>`};
+
+/* ---------- employee views ---------- */
+VIEWS.home=()=>{const ts=myTasks(),open=ts.filter(t=>t.status!=='done');const urgent=open.filter(t=>['todo','doing'].includes(t.status)).sort((a,b)=>a.due.localeCompare(b.due));
+  return `<div class="kpis"><div class="kpi hl"><small>My open tasks</small><b>${open.length}</b><span>${open.filter(t=>diff(t.due)<0).length} overdue</span></div><div class="kpi"><small>Due this week</small><b>${open.filter(t=>diff(t.due)<=7).length}</b><span>across ${myProjects().length} projects</span></div><div class="kpi"><small>In review</small><b>${ts.filter(t=>t.status==='review'||t.status==='client').length}</b><span>with admin or client</span></div><div class="kpi"><small>Completed</small><b>${ts.filter(t=>t.status==='done').length}</b><span>all time</span></div></div>
+  <div class="grid g2"><div class="card"><h3>Up next <button class="btn sm ghost" data-act="go" data-v="tasks">Open board</button></h3><div class="list">${urgent.length?urgent.map(taskLi).join(''):'<div class="empty">Nothing on your plate. Nice.</div>'}</div></div>
+  <div class="card"><h3>My projects</h3><div class="list">${myProjects().map(p=>`<div class="li"><div class="t"><div class="row sb"><span><b>${esc(p.name)}</b> <small>· ${esc(C(p.clientId).name)}</small></span>${dueTag(p.due)}</div><div class="bar" style="margin-top:6px"><i style="width:${prog(p)}%"></i></div></div></div>`).join('')}</div></div></div>`};
+VIEWS.leave=()=>`<div class="tools"><button class="btn pri" data-act="new-leave">${ic('plus')}Request leave</button></div><div class="card">${leaveTable(db.leaves.filter(l=>l.userId===session.uid),false)}</div>`;
+
+/* ---------- client views ---------- */
+VIEWS.overview=()=>{const ps=myProjects(),c=C(me().clientId),rv=myTasks().filter(t=>t.status==='client');
+  return `<div class="card" style="background:var(--side);color:#fff;border:0;margin-bottom:16px;display:flex;gap:20px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:240px"><h2 style="font-size:24px">Welcome, ${esc(me().name)}</h2><p style="color:#aab0bf;margin:.4em 0 0">${esc(c.name)} · ${ps.length} active project${ps.length===1?'':'s'} with Prism Media</p></div>
+  ${rv.length?`<button class="btn pri" data-act="go" data-v="reviews">${rv.length} item${rv.length===1?'':'s'} need your review</button>`:'<span class="badge s-done" style="background:#ffffff14">All caught up</span>'}</div>
+  <div class="grid g3">${ps.map(p=>{const pc=prog(p);const ts=db.tasks.filter(t=>t.projectId===p.id);return `<div class="card" style="display:grid;gap:12px"><div class="row sb"><span class="tag">${esc(SHORT[p.service]||p.service)}</span>${dueTag(p.due,pc===100)}</div><h3 style="margin:0;font-size:17px">${esc(p.name)}</h3>
+  <div><div class="row sb" style="font-size:13px;margin-bottom:6px"><span class="mute">${ts.filter(t=>t.status==='done').length} of ${ts.length} deliverables done</span><b>${pc}%</b></div><div class="bar"><i style="width:${pc}%"></i></div></div><div class="avs">${p.team.map(av).join('')}</div></div>`}).join('')}</div>${ps.length?'':'<div class="empty">Your account is ready. Projects will appear here once the Prism Media team sets them up — meanwhile you can send a request.</div>'}`};
+VIEWS.reviews=()=>{const rv=myTasks().filter(t=>t.status==='client'),dn=myTasks().filter(t=>t.status==='done');
+  return `${rv.length?`<div class="grid g2">${rv.map(t=>`<div class="card" style="display:grid;gap:12px"><div class="row sb"><small class="mute">${esc(Pj(t.projectId).name)}</small>${dueTag(t.due)}</div><h3 style="margin:0;font-size:17px">${esc(t.title)}</h3>
+   ${t.files.map((f,i)=>fileA(f,t,i,'btn',1)).join('')}
+   ${t.comments.filter(c=>c.pub).map(cm).join('')}
+   <textarea class="inp" id="fb-${t.id}" rows="2" placeholder="Feedback (needed if you request changes)"></textarea>
+   <div class="row wrap"><button class="btn" data-act="c-changes" data-id="${t.id}">Request changes</button><button class="btn ok" data-act="c-approve" data-id="${t.id}">Approve</button></div></div>`).join('')}</div>`:'<div class="empty">Nothing waiting for your review right now.</div>'}
+  <div class="card" style="margin-top:16px"><h3>Approved deliverables</h3><div class="list">${dn.length?dn.map(t=>`<div class="li"><div class="t">${esc(t.title)}<br><small>${esc(Pj(t.projectId).name)}</small></div>${badge('done')}</div>`).join(''):'<p class="mute">None yet.</p>'}</div></div>`};
+VIEWS.requests=()=>{const mine=db.requests.filter(q=>q.clientId===me().clientId);
+  return `<div class="grid g2"><div class="card" style="display:grid;gap:12px"><h3 style="margin:0">Send a new request</h3><textarea class="inp" id="rq" rows="5" placeholder="What do you need? Include dates, offers, references…"></textarea><button class="btn pri" data-act="send-req" style="justify-self:start">${ic('send')}Send to Prism Media</button></div>
+  <div class="card"><h3>Your requests</h3><div class="list">${mine.length?mine.map(q=>`<div class="li"><div class="t">${esc(q.text)}<br><small>${esc(q.at)}</small></div><span class="badge ${q.status==='New'?'s-review':'s-done'}">${q.status==='New'?'Received':esc(q.status)}</span></div>`).join(''):'<p class="mute">No requests yet.</p>'}</div></div></div>`};
+VIEWS.invoices=()=>{const l=db.invoices.filter(i=>i.clientId===me().clientId).sort((a,b)=>b.issued.localeCompare(a.issued));const due=l.filter(i=>i.status!=='Paid').reduce((s,i)=>s+i.amount,0);
+  return `<div class="kpis"><div class="kpi hl"><small>Amount due</small><b>${inr(due)}</b><span>${l.filter(i=>i.status!=='Paid').length} open invoice(s)</span></div><div class="kpi"><small>Paid to date</small><b>${inr(l.filter(i=>i.status==='Paid').reduce((s,i)=>s+i.amount,0))}</b><span>${l.length} invoices</span></div></div><div class="card" style="padding:4px 8px">${invTable(l,false)}</div>`};
+
+/* ---------- task drawer ---------- */
+const fileA=(f,t,i,cls,icon)=>f.path?`<button type="button" class="${cls}" data-act="dl" data-id="${t.id}" data-i="${i}">${icon?ic('link'):''}${esc(f.name)}</button>`:`<a class="${cls}" href="${esc(f.url)}" target="_blank" rel="noopener">${icon?ic('link'):''}${esc(f.name)}</a>`;
+const cm=c=>`<div class="cm ${c.pub?'pub':''}"><small>${esc(U(c.by).name)} · ${esc(c.at)}${c.pub&&role()!=='client'?' · visible to client':''}</small>${esc(c.text)}</div>`;
+function drawer(){const t=db.tasks.find(x=>x.id===ui.task);if(!t)return '';const p=Pj(t.projectId),r=role();
+  const coms=r==='client'?t.comments.filter(c=>c.pub):t.comments;let acts='';
+  if(r==='employee'&&t.status==='todo')acts=`<button class="btn pri" data-act="set" data-v="doing">Start work</button>`;
+  if(r==='employee'&&t.status==='doing')acts=`<button class="btn pri" data-act="submit">${ic('send')}Submit for review</button>`;
+  if(r==='admin'&&t.status==='review')acts=`<button class="btn" data-act="changes" data-id="${t.id}">Request changes</button><button class="btn pri" data-act="to-client" data-id="${t.id}">Approve → send to client</button>`;
+  if(r==='client'&&t.status==='client')acts=`<button class="btn" data-act="go" data-v="reviews">Review this</button>`;
+  return `<div class="ov" style="background:#0b0d1266" data-act="close-task"></div><aside class="drawer ${ui.anim?'anim':''}" role="dialog" aria-label="Task details">
+  <div class="row sb"><small class="mute">${esc(C(p.clientId).name)} · ${esc(p.name)}</small><button class="ib" data-act="close-task" aria-label="Close">${ic('x')}</button></div>
+  <h2 style="font-size:22px">${esc(t.title)}</h2>
+  <dl class="meta"><dt>Status</dt><dd>${r==='admin'?`<select class="inp" id="st" style="max-width:220px">${ORDER.map(s=>`<option value="${s}" ${t.status===s?'selected':''}>${ST[s]}</option>`).join('')}</select>`:badge(t.status)}</dd>
+  <dt>Assignee</dt><dd class="row">${av(t.assignee)}${esc(U(t.assignee).name)}</dd><dt>Due</dt><dd>${fmtD(t.due)}${t.status!=='done'&&(diff(t.due)<0||diff(t.due)<=2)?' · '+dueTag(t.due):''}</dd><dt>Priority</dt><dd>${t.priority==='high'?'<span class="badge s-bad">High</span>':'<span class="badge s-todo">Normal</span>'}</dd></dl>
+  ${t.desc?`<p style="margin:0">${esc(t.desc)}</p>`:''}
+  ${acts?`<div class="row wrap">${acts}</div>`:''}
+  <div><b>Files & links</b><div class="list" style="margin-top:6px">${t.files.map((f,i)=>`<div class="li">${ic('link').replace('<svg','<svg width="18" height="18"')}${fileA(f,t,i,'t fl',0)}</div>`).join('')||'<p class="note">No files yet.</p>'}</div>
+  ${r!=='client'?`<div class="row wrap" style="margin-top:8px"><input class="inp" style="flex:1 1 120px" id="fn" placeholder="Name"><input class="inp" style="flex:2 1 200px" id="fu" placeholder="Drive / Figma / Docs link"><button class="btn" data-act="add-file">Add link</button>${LIVE?`<label class="btn">${ic('plus')}Upload file<input type="file" id="up" hidden></label>`:''}</div>`:''}</div>
+  <div style="display:grid;gap:8px"><b>${r==='client'?'Feedback':'Comments'}</b>${coms.map(cm).join('')||'<p class="note">No comments yet.</p>'}
+  <textarea class="inp" id="cmt" rows="2" placeholder="Write a comment…"></textarea>
+  <div class="row sb">${r==='admin'?'<label class="row" style="font-size:13px"><input type="checkbox" id="pub"> Visible to client</label>':'<span></span>'}<button class="btn pri" data-act="comment">Post</button></div></div></aside>`}
+
+/* ---------- modals ---------- */
+const opt=(arr,sel)=>arr.map(([v,l])=>`<option value="${esc(v)}" ${v===sel?'selected':''}>${esc(l)}</option>`).join('');
+const field=(id,label,inner)=>`<div class="fld"><label for="${id}">${label}</label>${inner}</div>`;
+const foot=(lbl='Save')=>`<div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn pri" type="submit">${lbl}</button></div>`;
+function openM(kind,id){let h='';
+  if(kind==='task'){const q=id?db.requests.find(r=>r.id===id):null;const cps=q?db.projects.filter(p=>p.clientId===q.clientId):db.projects;
+    h=`<h2>${q?'Turn request into task':'New task'}</h2>${field('m-t','Title',`<input class="inp" id="m-t" required value="${q?esc(q.text.slice(0,70)):''}">`)}
+    <div class="f2">${field('m-p','Project',`<select class="inp" id="m-p">${opt((cps.length?cps:db.projects).map(p=>[p.id,p.name+' · '+C(p.clientId).name]),ui.proj)}</select>`)}${field('m-a','Assign to',`<select class="inp" id="m-a">${opt(emps().map(e=>[e.id,e.name+' — '+e.title]))}</select>`)}
+    ${field('m-d','Due date',`<input class="inp" type="date" id="m-d" required value="${day(3)}">`)}${field('m-r','Priority',`<select class="inp" id="m-r">${opt([['med','Normal'],['high','High']])}</select>`)}</div>
+    ${field('m-x','Brief',`<textarea class="inp" id="m-x" rows="3">${q?esc(q.text):''}</textarea>`)}${foot('Create & assign')}`}
+  if(kind==='project')h=`<h2>New project</h2>${field('m-n','Project name',`<input class="inp" id="m-n" required>`)}<div class="f2">${field('m-c','Client',`<select class="inp" id="m-c">${opt(db.clients.map(c=>[c.id,c.name]))}</select>`)}${field('m-s','Service',`<select class="inp" id="m-s">${opt(SERVICES.map(s=>[s,s]))}</select>`)}${field('m-st','Start',`<input class="inp" type="date" id="m-st" value="${today()}">`)}${field('m-d','Deadline',`<input class="inp" type="date" id="m-d" required value="${day(30)}">`)}</div>
+    <div class="fld"><label>Team</label><div class="chips">${emps().map(e=>`<label><input type="checkbox" name="team" value="${e.id}">${esc(e.name)}</label>`).join('')}</div></div>${foot('Create project')}`;
+  if(kind==='client'){const c=id?C(id):{services:[],status:'Active'};
+    h=`<h2>${id?'Edit client':'Add client'}</h2>${field('m-n','Business name',`<input class="inp" id="m-n" required value="${esc(c.name||'')}">`)}<div class="f2">${field('m-i','Industry',`<input class="inp" id="m-i" value="${esc(c.industry||'')}" placeholder="Restaurant, real estate…">`)}${field('m-co','Contact person',`<input class="inp" id="m-co" value="${esc(c.contact||'')}">`)}${field('m-ph','Phone / WhatsApp',`<input class="inp" id="m-ph" value="${esc(c.phone||'')}">`)}${field('m-e','Email',`<input class="inp" type="email" id="m-e" value="${esc(c.email||'')}">`)}${field('m-rt','Monthly retainer (₹)',`<input class="inp" type="number" min="0" id="m-rt" value="${esc(c.retainer||'')}">`)}${field('m-ss','Status',`<select class="inp" id="m-ss">${opt([['Active','Active'],['Paused','Paused'],['Ended','Ended']],c.status)}</select>`)}</div>
+    <div class="fld"><label>Services</label><div class="chips">${SERVICES.map(s=>`<label><input type="checkbox" name="svc" value="${esc(s)}" ${c.services.includes(s)?'checked':''}>${esc(s)}</label>`).join('')}</div></div>${foot(id?'Save changes':'Add client')}`}
+  if(kind==='invoice')h=`<h2>New invoice</h2><div class="f2">${field('m-c','Client',`<select class="inp" id="m-c">${opt(db.clients.map(c=>[c.id,c.name]))}</select>`)}${field('m-am','Amount (₹)',`<input class="inp" type="number" min="1" id="m-am" required>`)}${field('m-d','Due date',`<input class="inp" type="date" id="m-d" value="${day(10)}">`)}</div>${field('m-ds','Description',`<input class="inp" id="m-ds" value="Monthly retainer">`)}${foot('Create invoice')}`;
+  if(kind==='member')h=`<h2>Add team member</h2><div class="f2">${field('m-n','Full name',`<input class="inp" id="m-n" required>`)}${field('m-ti','Role',`<input class="inp" id="m-ti" placeholder="Video editor" required>`)}</div>${foot('Add member')}`;
+  if(kind==='leave')h=`<h2>Request leave</h2><div class="f2">${field('m-f','From',`<input class="inp" type="date" id="m-f" required value="${day(7)}">`)}${field('m-to','To',`<input class="inp" type="date" id="m-to" required value="${day(7)}">`)}</div>${field('m-rs','Reason',`<input class="inp" id="m-rs" required>`)}${foot('Send request')}`;
+  if(kind==='changes')h=`<h2>Request changes</h2><p class="mute" style="margin:0">Tell ${esc(U(db.tasks.find(t=>t.id===id).assignee).name)} what to fix.</p>${field('m-x','Notes',`<textarea class="inp" id="m-x" rows="4" required></textarea>`)}${foot('Send back')}`;
+  if(kind==='invite')h=`<h2>Add team member</h2><p style="margin:0">Send them the app link. They sign in with their Gmail or mobile number and add their role — their request then appears under <b>Access</b> for you to approve.</p><div class="row"><input class="inp" readonly id="inv" value="${esc(location.origin+location.pathname)}"><button type="button" class="btn" data-act="copy-link">Copy</button></div><div class="row" style="justify-content:flex-end"><button type="button" class="btn pri" data-act="close">Done</button></div>`;
+  ui.modal={kind,id,html:h};ui.bell=false;render();setTimeout(()=>$('#mf input,#mf textarea,#mf select')?.focus(),0)}
+const v=id=>($('#'+id)?.value||'').trim();
+function submitModal(){const {kind,id}=ui.modal;if(kind==='invite'){ui.modal=null;render();return}
+  if(kind==='task'){const t={id:uid('t'),projectId:v('m-p'),title:v('m-t'),assignee:v('m-a'),due:v('m-d'),priority:v('m-r'),desc:v('m-x'),status:'todo',files:[],comments:[],doneAt:null};db.tasks.push(t);
+    const p=Pj(t.projectId);if(!p.team.includes(t.assignee))p.team.push(t.assignee);
+    if(id){const q=db.requests.find(r=>r.id===id);q.status='In progress'}log(`Admin assigned “${t.title}” to ${U(t.assignee).name}`);toast('Task assigned')}
+  if(kind==='project'){db.projects.push({id:uid('p'),name:v('m-n'),clientId:v('m-c'),service:v('m-s'),start:v('m-st'),due:v('m-d'),team:[...document.querySelectorAll('[name=team]:checked')].map(x=>x.value)});log(`New project “${v('m-n')}” for ${C(v('m-c')).name}`);toast('Project created')}
+  if(kind==='client'){const d={name:v('m-n'),industry:v('m-i'),contact:v('m-co'),phone:v('m-ph'),email:v('m-e'),retainer:Number(v('m-rt'))||0,status:v('m-ss'),services:[...document.querySelectorAll('[name=svc]:checked')].map(x=>x.value)};
+    if(id)Object.assign(C(id),d);else{const c={id:uid('c'),...d};db.clients.push(c);if(!LIVE)db.users.push({id:'u'+c.id,name:c.contact||c.name,role:'client',clientId:c.id,title:c.name,email:c.email,phone:(c.phone||'').replace(/\D/g,'').slice(-10),status:'approved'});log(`New client: ${c.name}`)}
+    if(id){const cu=db.users.find(u=>u.clientId===id);if(cu){cu.name=d.contact||d.name;cu.title=d.name}}toast(id?'Client updated':'Client added')}
+  if(kind==='invoice'){const n=Math.max(0,...db.invoices.map(i=>parseInt(i.id.split('-')[1])||0))+1;const i={id:'PM-'+String(n).padStart(4,'0'),clientId:v('m-c'),amount:Number(v('m-am')),desc:v('m-ds'),issued:today(),due:v('m-d'),status:'Pending'};db.invoices.push(i);log(`Invoice ${i.id} raised for ${C(i.clientId).name}`);toast('Invoice created')}
+  if(kind==='member'){db.users.push({id:uid('e'),name:v('m-n'),role:'employee',title:v('m-ti')});toast('Team member added')}
+  if(kind==='leave'){db.leaves.push({id:uid('l'),userId:session.uid,from:v('m-f'),to:v('m-to'),reason:v('m-rs'),status:'Pending'});toast('Leave request sent')}
+  if(kind==='changes'){const t=db.tasks.find(x=>x.id===id);t.status='doing';t.comments.push({id:uid('k'),by:session.uid,text:v('m-x'),at:stamp(),pub:false});log(`Changes requested on “${t.title}”`);toast('Sent back with notes')}
+  ui.modal=null;save();render()}
+
+/* ---------- events ---------- */
+function setStatus(t,s){t.status=s;t.doneAt=s==='done'?today():null}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,id=el.dataset.id;
+  if(a==='close-bg'&&e.target!==el)return;
+  const t=id?db.tasks.find(x=>x.id===id):ui.task?db.tasks.find(x=>x.id===ui.task):null;
+  switch(a){
+  case 'logout':if(LIVE){ui.task=null;ui.bell=false;sb.auth.signOut();break}session=null;ui.task=null;ui.bell=false;ui.auth=A0();save();render();break;
+  case 'a-method':Object.assign(ui.auth,{method:el.dataset.v,step:'enter',err:''});render();break;
+  case 'a-mode':if(LIVE&&(ui.auth.wait||ui.auth.complete))sb.auth.signOut();ui.auth=A0();ui.auth.mode=el.dataset.v;if(el.dataset.v==='up')ui.auth.f={e:ui.auth.email||'',p:''};render();break;
+  case 'a-change':Object.assign(ui.auth,{step:'enter',err:'',code:''});render();break;
+  case 'a-resend':if(LIVE){sb.auth.signInWithOtp({phone:'+91'+ui.auth.phone}).then(({error})=>toast(error?error.message:'New code sent'));break}ui.auth.code=String(Math.floor(1e5+Math.random()*9e5));ui.auth.err='';render();toast('New code sent');break;
+  case 'a-check':{if(LIVE){checkStatus();break}const u=U(ui.auth.wait);finish(u);break}
+  case 'demo':ui.auth=A0();if(el.dataset.e){ui.auth.email=el.dataset.e}else{ui.auth.method='phone';ui.auth.phone=el.dataset.p}render();break;
+  case 'approve':{const u=U(id),r=v('ap-role-'+id);if(r==='client'){let cid=v('ap-client-'+id);if(cid==='new'){const c={id:uid('c'),name:u.business||u.name,industry:'',contact:u.name,phone:u.phone,email:u.email,services:[],retainer:0,status:'Active'};db.clients.push(c);cid=c.id}u.clientId=cid;u.title=C(cid).name;u.role='client'}else{u.role='employee';u.title=v('ap-title-'+id)||u.title||'Team member'}
+    u.status='approved';u.approvedAt=stamp();log(`Admin approved ${u.name} as ${r==='client'?'a client':'a team member'}`);save();render();toast(`${u.name} can now sign in`);break}
+  case 'reject':{const u=U(id);u.status='rejected';log(`Admin rejected ${u.name}'s access request`);save();render();toast('Request rejected');break}
+  case 'revoke':{const u=U(id);u.status='rejected';log(`Admin removed ${u.name}'s access`);save();render();toast('Access removed');break}
+  case 'restore':{const u=U(id);if(u.role==='pending'){u.status='pending'}else u.status='approved';save();render();toast('Access restored');break}
+  case 'go':ui.view=el.dataset.v;ui.menu=false;ui.bell=false;ui.task=null;render();scrollTo(0,0);break;
+  case 'menu':ui.menu=!ui.menu;render();break;
+  case 'bell':ui.bell=!ui.bell;render();break;
+  case 'open':ui.task=id;ui.anim=true;ui.bell=false;render();break;
+  case 'close-task':ui.task=null;render();break;
+  case 'close':case 'close-bg':ui.modal=null;render();break;
+  case 'proj-board':ui.view='tasks';ui.proj=id;ui.who='';render();break;
+  case 'cal':{const d=+el.dataset.v;if(!d){ui.cal=null}else{let m=ui.cal.m+d,y=ui.cal.y;if(m<0){m=11;y--}if(m>11){m=0;y++}ui.cal={y,m}}render();break}
+  case 'new-task':openM('task');break;case 'req-task':openM('task',id);break;
+  case 'new-project':openM('project');break;case 'new-client':openM('client');break;case 'edit-client':openM('client',id);break;
+  case 'new-invoice':openM('invoice');break;case 'new-member':openM(LIVE?'invite':'member');break;case 'new-leave':openM('leave');break;
+  case 'changes':openM('changes',id);break;
+  case 'to-client':setStatus(t,'client');log(`Admin sent “${t.title}” to ${C(Pj(t.projectId).clientId).name}`);save();render();toast('Sent to client for approval');break;
+  case 'client-ok':case 'c-approve':setStatus(t,'done');t.comments.push({id:uid('k'),by:session.uid,text:a==='c-approve'?(v('fb-'+t.id)||'Approved ✓'):'Client approved (recorded by admin)',at:stamp(),pub:true});log(`${C(Pj(t.projectId).clientId).name} approved “${t.title}”`);save();render();toast('Approved');break;
+  case 'c-changes':{const fb=v('fb-'+t.id);if(!fb){toast('Please add feedback first');$('#fb-'+t.id)?.focus();break}setStatus(t,'doing');t.comments.push({id:uid('k'),by:session.uid,text:fb,at:stamp(),pub:true});log(`${C(Pj(t.projectId).clientId).name} requested changes on “${t.title}”`);save();render();toast('Feedback sent to the team');break}
+  case 'set':setStatus(t,el.dataset.v);log(`${me().name} started “${t.title}”`);save();render();break;
+  case 'submit':if(!t.files.length&&!confirmNoFile()){break}setStatus(t,'review');log(`${me().name} submitted “${t.title}” for review`);save();render();toast('Submitted for review');break;
+  case 'add-file':{const u=v('fu');if(!/^https?:\/\//.test(u)){toast('Paste a full link starting with https://');break}t.files.push({name:v('fn')||'Link',url:u});save();render();break}
+  case 'comment':{const x=v('cmt');if(!x)break;t.comments.push({id:uid('k'),by:session.uid,text:x,at:stamp(),pub:role()==='client'||!!$('#pub')?.checked});save();render();break}
+  case 'dl':openFile(t.files[+el.dataset.i]);break;
+  case 'copy-link':navigator.clipboard.writeText(v('inv')).then(()=>toast('Link copied'),()=>toast('Select the link and copy it'));break;
+  case 'paid':{const i=db.invoices.find(x=>x.id===id);i.status='Paid';log(`Invoice ${i.id} marked paid`);save();render();toast(`${i.id} marked paid`);break}
+  case 'leave':{const l=db.leaves.find(x=>x.id===id);l.status=el.dataset.v;save();render();break}
+  case 'send-req':{const x=v('rq');if(!x){toast('Write your request first');break}db.requests.unshift({id:uid('r'),clientId:me().clientId,text:x,at:stamp(),status:'New'});log(`${C(me().clientId).name} sent a new request`);save();render();toast('Request sent');break}
+  }});
+let warned=null;const confirmNoFile=()=>{if(warned===ui.task)return true;warned=ui.task;toast('No file attached — add a link, or tap Submit again to send anyway');return false};
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='mf')submitModal();if(e.target.id==='auth')authSubmit()});
+document.addEventListener('change',e=>{if(e.target.name==='su-as'){const c=e.target.value==='client';$('#su-x-l').textContent=c?'Business name':'Your role';$('#su-x').placeholder=c?'e.g. Spice Route Kitchen':'e.g. Video editor'}});
+document.addEventListener('change',e=>{const id=e.target.id;if(id==='up'&&e.target.files[0])uploadFile(e.target.files[0]);
+  if(id==='fp'){ui.proj=e.target.value;render()}if(id==='fw'){ui.who=e.target.value;render()}
+  if(id==='st'){const t=db.tasks.find(x=>x.id===ui.task);setStatus(t,e.target.value);log(`Admin moved “${t.title}” to ${ST[t.status]}`);save();render()}});
+document.addEventListener('input',e=>{const id=e.target.id;if(id==='tq'||id==='cq'){if(id==='tq')ui.q=e.target.value;else ui.cq=e.target.value;const pos=e.target.selectionStart;render();const n=$('#'+id);n.focus();n.setSelectionRange(pos,pos)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(ui.modal||ui.task||ui.bell||ui.menu)){ui.modal=null;ui.task=null;ui.bell=false;ui.menu=false;render()}});
+function bindDrag(){let dragId=null;
+  document.querySelectorAll('[data-drag][draggable=true]').forEach(c=>c.addEventListener('dragstart',e=>{dragId=c.dataset.drag;e.dataTransfer.setData('text/plain',dragId)}));
+  document.querySelectorAll('[data-col]').forEach(col=>{
+    col.addEventListener('dragover',e=>{const s=col.dataset.col;if(role()==='employee'&&!['todo','doing','review'].includes(s))return;e.preventDefault();col.classList.add('over')});
+    col.addEventListener('dragleave',()=>col.classList.remove('over'));
+    col.addEventListener('drop',e=>{e.preventDefault();const t=db.tasks.find(x=>x.id===(dragId||e.dataTransfer.getData('text/plain')));const s=col.dataset.col;if(!t||t.status===s){render();return}
+      setStatus(t,s);log(`${me().name} moved “${t.title}” to ${ST[s]}`);save();render()})})}
+/* ---------- Supabase live mode ---------- */
+function completeView(){const A=ui.auth,f=A.f||{},u=U(A.wait),cl=f.as==='client',needE=u.via==='Mobile';
+  const err=A.err?`<p class="aerr" role="alert">${esc(A.err)}</p>`:'';
+  return `<div><h2 style="font-size:28px">Almost there</h2><p class="mute" style="margin:.4em 0 0">Signed in with ${needE?fmtPh(u.phone):esc(u.email)}. Tell us who you are and the admin will review your request.</p></div>
+  <form id="auth" class="aform" novalidate>${err}
+  ${field('su-n','Full name',`<input class="inp" id="su-n" autocomplete="name" value="${esc(f.n||'')}">`)}
+  ${needE?field('su-e','Gmail address',`<input class="inp" id="su-e" type="email" autocomplete="email" placeholder="you@gmail.com" value="${esc(f.e||'')}">`)
+    :field('su-p','Mobile number',`<div class="cc"><span>+91</span><input class="inp" id="su-p" inputmode="numeric" autocomplete="tel-national" maxlength="11" placeholder="98765 43210" value="${esc(f.p||'')}"></div>`)}
+  <div class="fld"><label>Joining as</label><div class="chips"><label><input type="radio" name="su-as" value="employee" ${cl?'':'checked'}>Team member</label><label><input type="radio" name="su-as" value="client" ${cl?'checked':''}>Client</label></div></div>
+  <div class="fld"><label id="su-x-l" for="su-x">${cl?'Business name':'Your role'}</label><input class="inp" id="su-x" placeholder="${cl?'e.g. Spice Route Kitchen':'e.g. Video editor'}" value="${esc(f.x||'')}"></div>
+  <button class="btn pri big" type="submit">${ic('send')}Send request</button></form>
+  <p class="mute" style="margin:0"><button class="lnk" data-act="a-mode" data-v="in">Use a different account</button></p>`}
+
+const SPECS=[
+  {k:'clients',t:'clients',f:[['id'],['name'],['industry'],['contact'],['phone'],['email'],['services'],['retainer'],['status']]},
+  {k:'users',t:'profiles',f:[['id'],['name'],['email'],['phone'],['role'],['status'],['want'],['title'],['business'],['clientId','client_id']]},
+  {k:'projects',t:'projects',f:[['id'],['clientId','client_id'],['name'],['service'],['start'],['due'],['team']]},
+  {k:'tasks',t:'tasks',f:[['id'],['projectId','project_id'],['title'],['desc','description'],['assignee'],['due'],['status'],['priority'],['files'],['doneAt','done_at']]},
+  {k:'comments',t:'comments',f:[['id'],['taskId','task_id'],['by','author'],['text','body'],['pub','is_public']]},
+  {k:'invoices',t:'invoices',f:[['id'],['clientId','client_id'],['desc','description'],['amount'],['issued'],['due'],['status']]},
+  {k:'requests',t:'client_requests',f:[['id'],['clientId','client_id'],['text','body'],['status']]},
+  {k:'leaves',t:'leave_requests',f:[['id'],['userId','user_id'],['from','from_date'],['to','to_date'],['reason'],['status']]},
+  {k:'activity',t:'activity',f:[['id'],['text','body']]}];
+const colOf=x=>x[1]||x[0];
+const NULLS=new Set(['start','due','done_at','issued','from_date','to_date','client_id','assignee','want','project_id']);
+const ARRS=new Set(['services','team','files']);
+const tsFmt=x=>x?new Date(x).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+function fromRow(k,r){const sp=SPECS.find(x=>x.k===k),o={};
+  for(const x of sp.f){const c=colOf(x),val=r[c];o[x[0]]=val==null?(ARRS.has(c)?[]:NULLS.has(c)?null:''):val}
+  if('amount' in o)o.amount=Number(o.amount);if('retainer' in o)o.retainer=Number(o.retainer);
+  if(r.created_at){o.at=tsFmt(r.created_at);o._c=r.created_at}if(r.req_at)o.reqAt=tsFmt(r.req_at);if('via' in r)o.via=r.via;return o}
+function project(k,o){const sp=SPECS.find(x=>x.k===k),out={};for(const x of sp.f){const c=colOf(x);let val=o[x[0]];if(val===undefined)val=ARRS.has(c)?[]:null;if(val===''&&NULLS.has(c))val=null;out[c]=val}return out}
+function rows(k){if(k==='comments'){const out=[];for(const t of db.tasks)for(const c of t.comments||[]){if(!c.id)c.id=uid('k');c.taskId=t.id;out.push(c)}return out}
+  const a=db[k]||[];for(const o of a)if(!o.id)o.id=uid(k[0]);return a}
+let snap={};
+function takeSnap(){snap={};for(const sp of SPECS){snap[sp.k]={};for(const o of rows(sp.k))snap[sp.k][o.id]=JSON.stringify(project(sp.k,o))}}
+async function loadAll(){
+  const res=await Promise.all(SPECS.map(sp=>{let q=sb.from(sp.t).select('*');if(sp.k==='activity')q=q.order('created_at',{ascending:false}).limit(40);return q}));
+  const out=emptyDb();let coms=[];
+  res.forEach((r,i)=>{const sp=SPECS[i];if(r.error){console.warn(sp.t,r.error.message);return}const list=(r.data||[]).map(x=>fromRow(sp.k,x));if(sp.k==='comments')coms=list;else out[sp.k]=list});
+  for(const t of out.tasks)t.comments=coms.filter(c=>c.taskId===t.id).sort((a,b)=>String(a._c).localeCompare(String(b._c)));
+  out.requests.sort((a,b)=>String(b._c).localeCompare(String(a._c)));
+  db=out;takeSnap()}
+let chain=Promise.resolve();
+function liveSave(){chain=chain.then(pushChanges).catch(e=>toast('Could not save: '+e.message));return chain}
+const niceErr=e=>/row-level security|not allowed|not your|only the admin|can only|cannot/i.test(e.message||'')?'You don’t have permission for that change, so it was undone.':'Could not save: '+(e.message||e);
+async function pushChanges(){if(!session)return;
+  for(const sp of SPECS){const prevT=snap[sp.k]||(snap[sp.k]={});
+    for(const o of rows(sp.k)){const pr=project(sp.k,o),js=JSON.stringify(pr),old=prevT[o.id];if(old===js)continue;let r;
+      if(old===undefined){if(sp.k==='users')continue;r=await sb.from(sp.t).insert(pr)}
+      else{const prev=JSON.parse(old),patch={};for(const c in pr)if(JSON.stringify(pr[c])!==JSON.stringify(prev[c]))patch[c]=pr[c];r=await sb.from(sp.t).update(patch).eq('id',o.id)}
+      if(r.error){toast(niceErr(r.error));await loadAll();render();return}
+      prevT[o.id]=js}}}
+let rt=null,rtT=null,curAuth=null;
+function subscribe(){if(rt)return;rt=sb.channel('prism-live').on('postgres_changes',{event:'*',schema:'public'},()=>{clearTimeout(rtT);rtT=setTimeout(refresh,700)}).subscribe()}
+async function refresh(){await chain;if(!session){if(ui.auth.wait&&curAuth)handleSession(curAuth);return}
+  await loadAll();const busy=ui.modal||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'');if(!busy)render()}
+async function handleSession(s){curAuth=s;
+  if(!s){session=null;db=emptyDb();snap={};if(rt){sb.removeChannel(rt);rt=null}ui.auth=A0();render();return}
+  const {data:p,error}=await sb.from('profiles').select('*').eq('id',s.user.id).maybeSingle();
+  if(error||!p){ui.auth=A0();ui.auth.err=error?error.message:'Your profile wasn’t found. Make sure the database setup (schema.sql) has been run.';render();return}
+  const u=fromRow('users',p);
+  if(p.status!=='approved'){session=null;db=emptyDb();db.users=[u];const A=ui.auth;A.wait=u.id;A.complete=p.status==='pending'&&!p.want;if(A.complete&&!A.f)A.f={n:u.name,e:u.email,p:u.phone,as:'employee',x:''};subscribe();render();return}
+  const first=!session||session.uid!==u.id;session={uid:u.id};ui.auth=A0();if(first){ui.view=null;ui.proj=ui.who=ui.q=''}
+  await loadAll();subscribe();render()}
+async function checkStatus(){const {data}=await sb.auth.getSession();await handleSession(data.session);if(ui.auth.wait&&U(ui.auth.wait).status==='pending')toast('Still waiting for the admin')}
+let authBusy=false;
+async function liveAuth(){const A=ui.auth;if(authBusy)return;authBusy=true;A.err='';try{
+  if(A.complete){const u=U(A.wait),needE=u.via==='Mobile';
+    const f={n:v('su-n'),e:v('su-e').toLowerCase(),p:digits(v('su-p')),as:document.querySelector('[name=su-as]:checked')?.value||'employee',x:v('su-x')};A.f=f;
+    if(!f.n)A.err='Please enter your full name.';
+    else if(needE&&!/^[^\s@]+@gmail\.com$/.test(f.e))A.err='Use a Gmail address (ends with @gmail.com).';
+    else if(!needE&&!/^[6-9]\d{9}$/.test(f.p))A.err='Enter a valid 10-digit Indian mobile number.';
+    else if(!f.x)A.err=f.as==='client'?'Please enter your business name.':'Please enter your role.';
+    else{const patch={name:f.n,want:f.as};if(f.as==='client')patch.business=f.x;else patch.title=f.x;if(needE)patch.email=f.e;else patch.phone=f.p;
+      const {error}=await sb.from('profiles').update(patch).eq('id',u.id);
+      if(error)A.err=error.message;else{Object.assign(u,{name:f.n,want:f.as},needE?{email:f.e}:{phone:f.p});if(f.as==='client')u.business=f.x;else u.title=f.x;A.complete=false}}
+    render();return}
+  if(A.method==='google'){const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error){A.err=error.message;render()}return}
+  if(A.step==='enter'){A.phone=digits(v('a-phone'));if(!/^[6-9]\d{9}$/.test(A.phone)){A.err='Enter a valid 10-digit mobile number.';render();return}
+    toast('Sending code…');const {error}=await sb.auth.signInWithOtp({phone:'+91'+A.phone});if(error)A.err=error.message;else A.step='otp';render();setTimeout(()=>$('#a-otp')?.focus(),0);return}
+  const {error}=await sb.auth.verifyOtp({phone:'+91'+A.phone,token:v('a-otp'),type:'sms'});if(error){A.err='That code didn’t work. Check it, or resend a new one.';render()}
+}finally{authBusy=false}}
+async function openFile(f){if(!f)return;if(!f.path){window.open(f.url,'_blank','noopener');return}
+  const w=window.open('','_blank');const {data,error}=await sb.storage.from('task-files').createSignedUrl(f.path,3600);
+  if(error){if(w)w.close();toast('Could not open file: '+error.message);return}if(w)w.location=data.signedUrl;else location.href=data.signedUrl}
+async function uploadFile(file){const t=db.tasks.find(x=>x.id===ui.task);if(!t)return;if(file.size>50*1024*1024){toast('Files can be up to 50 MB');return}
+  toast('Uploading '+file.name+'…');const path=`${t.id}/${Date.now()}-${file.name.replace(/[^\w.\-]+/g,'_')}`;
+  const {error}=await sb.storage.from('task-files').upload(path,file);if(error){toast('Upload failed: '+error.message);return}
+  t.files.push({name:file.name,path});save();render();toast('File uploaded')}
+async function boot(){$('#root').innerHTML='<div style="padding:40px;font-family:Sora">Prism Media — connecting…</div>';
+  try{if(!window.supabase)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';sc.onload=ok;sc.onerror=()=>no(new Error('Could not load the Supabase library. Check your internet connection.'));document.head.append(sc)});
+    sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
+    sb.auth.onAuthStateChange((ev,s)=>{if(ev==='TOKEN_REFRESHED')return;setTimeout(()=>handleSession(s),0)});
+    if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  }catch(e){$('#root').innerHTML=`<div style="padding:40px">${esc(e.message)}</div>`}}
+if(LIVE)boot();else render();
+}
+</script>
+</body>
+</html>
