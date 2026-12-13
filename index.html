@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prism Media workspace</title>
 <meta name="claude:search" content="An agency management web app for a creative and digital marketing agency. People sign in with Gmail or a mobile number with a one-time code, or request access, and the admin approves or rejects each request. Admins manage clients, projects, a task board, approvals, team leave, invoices and reports; employees see and submit their own work; clients review deliverables, send requests and see invoices. Clean, professional dashboard look with a dark sidebar and a prism logo, similar to Asana, Monday or ClickUp.">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f1117"><link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b0b0d"><link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500&family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, precise studio software; a tool the team trusts all day.
    IDEA: a prism — one beam of work in, a clean spectrum of clients, projects and people out.
    PICTURE: the working board itself; the prism mark glows on the sign-in panel.
-   COLOUR and TYPE: white ground, ink sidebar, one electric blue accent, spectrum only in the logo; Sora titles, Inter text.
+   COLOUR and TYPE: warm ivory ground, black sidebar, copper accent from the logo; Montserrat titles, Inter text.
    LAYOUT: fixed sidebar + content up to 1240px; sidebar becomes a slide-over under 900px. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1015);--panel:light-dark(#ffffff,#151820);--soft:light-dark(#f4f5f8,#1b1f28);--line:light-dark(#e4e6ec,#272c37);--ink:light-dark(#12141a,#eceef3);--mute:light-dark(#646a78,#9aa1b0);--acc:#3d5afe;--acc2:light-dark(#eef1ff,#1d2440);--side:#0f1117;--ok:#12a150;--warn:#d98a00;--bad:#e5484d;--vio:#7b61ff}
+:root{color-scheme:light dark;--bg:light-dark(#faf7f2,#0b0b0d);--panel:light-dark(#ffffff,#141416);--soft:light-dark(#f2ede5,#1c1b1d);--line:light-dark(#e7dfd3,#2b2926);--ink:light-dark(#17140f,#f2ead9);--mute:light-dark(#6b6358,#a89e90);--acc:light-dark(#9a5a2b,#d4955f);--on-acc:light-dark(#ffffff,#140d07);--acc2:light-dark(#f5eadf,#2a1f16);--side:#0b0b0d;--cream:#f2ead9;--copper:#c98a5b;--ok:light-dark(#2f7d4f,#5fbf87);--warn:light-dark(#a86a00,#e0a33a);--bad:light-dark(#c0392b,#ef6b5e);--vio:light-dark(#5b5bd6,#9c9cf2);--prog:light-dark(#2f6f9f,#6fa8d6)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Sora,Inter,sans-serif;margin:0;line-height:1.15;text-wrap:balance}
+h1,h2,h3{font-family:Montserrat,Inter,sans-serif;letter-spacing:-.01em;margin:0;line-height:1.15;text-wrap:balance}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .scroll{overflow-x:auto}
@@ -84,11 +84,12 @@ el.addEventListener('click',hide);t=setTimeout(hide,rm?1000:3200)})();
 <style>
 /* sign-in */
 .login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
-.hero{background:var(--side);color:#fff;padding:48px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.hero{background:radial-gradient(110% 80% at 30% 35%,#18171a 0%,#08080a 75%);color:var(--cream);padding:48px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
 .hero svg.big{width:min(300px,55%);margin:auto;filter:drop-shadow(0 0 48px rgba(201,138,91,.28))}
 .hero h1{font-size:clamp(30px,3.6vw,46px);max-width:15ch}
-.hero p{color:#aab0bf;max-width:44ch;margin:.6em 0 0}
-.brand{display:flex;align-items:center;gap:10px;font-family:Sora;font-weight:600;font-size:18px;color:#fff}
+.hero p{color:#b3aa9c;max-width:44ch;margin:.6em 0 0}
+.brand{display:flex;align-items:center;gap:10px;font-family:Montserrat,Inter,sans-serif;color:var(--cream)}
+.bt{display:flex;flex-direction:column;line-height:1;font-weight:500;font-size:15px;letter-spacing:.3em}.bt small{font-size:8.5px;letter-spacing:.55em;color:var(--copper);margin-top:5px;font-weight:600}
 .brand svg{width:30px;height:30px}
 .signin{padding:48px clamp(20px,6vw,80px);display:flex;flex-direction:column;justify-content:center;gap:18px;max-width:560px}
 .roles{display:grid;gap:10px}
@@ -110,18 +111,18 @@ el.addEventListener('click',hide);t=setTimeout(hide,rm?1000:3200)})();
 .ico{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--acc2);color:var(--acc);flex:none}
 @media(max-width:860px){.login{grid-template-columns:1fr}.hero{padding:28px;min-height:300px}.hero svg.big{width:min(190px,48%)}}
 </style>
-<div id="root"><div style="padding:40px;font-family:Sora">Prism Media — loading workspace…</div></div>
+<div id="root"><div style="padding:40px;font-family:Montserrat,sans-serif">Prism Media — loading workspace…</div></div>
 
 <style>
 /* app shell */
 .app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
-.side{background:var(--side);color:#c9cdd8;padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.side{background:var(--side);color:#c9c1b4;padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow-y:auto}
 .side .brand{padding:4px 8px 22px}
 .nav{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;border:0;background:none;color:inherit;text-align:left;width:100%;min-height:44px}
-.nav:hover{background:#1a1d26}.nav.on{background:#1f2433;color:#fff}.nav svg{width:18px;height:18px;flex:none}
-.nav .n{margin-left:auto;background:var(--acc);color:#fff;border-radius:99px;font-size:12px;padding:0 7px}
-.me{margin-top:auto;border-top:1px solid #222633;padding:14px 6px 0;display:flex;gap:10px;align-items:center}
-.me small{display:block;color:#7f8697}
+.nav:hover{background:#18171a}.nav.on{background:#221b15;color:var(--cream);box-shadow:inset 3px 0 0 var(--copper)}.nav svg{width:18px;height:18px;flex:none}
+.nav .n{margin-left:auto;background:var(--copper);color:#140d07;font-weight:600;border-radius:99px;font-size:12px;padding:0 7px}
+.me{margin-top:auto;border-top:1px solid #26221e;padding:14px 6px 0;display:flex;gap:10px;align-items:center}
+.me small{display:block;color:#8f877b}
 .main{display:flex;flex-direction:column}
 .top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:12px max(3vw,16px)}
 .top h1{font-size:22px}.top .sp{flex:1}
@@ -136,14 +137,14 @@ el.addEventListener('click',hide);t=setTimeout(hide,rm?1000:3200)})();
 <style>
 /* shared parts */
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--panel);font-weight:500;white-space:nowrap}
-.btn svg{width:16px;height:16px}.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}.btn.sm{min-height:34px;padding:0 10px;font-size:13px}.btn.ghost{background:none}
+.btn svg{width:16px;height:16px}.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}.btn.sm{min-height:34px;padding:0 10px;font-size:13px}.btn.ghost{background:none}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
 .card h3{font-size:15px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}.g3{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px;margin-bottom:16px}
 .kpi{padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
-.kpi small{color:var(--mute)}.kpi b{display:block;font:600 clamp(24px,3vw,32px)/1.1 Sora;margin:6px 0 2px;white-space:nowrap}.kpi span{font-size:13px;color:var(--mute)}
-.kpi.hl{background:var(--acc);border-color:var(--acc);color:#fff}.kpi.hl small,.kpi.hl span{color:#dfe4ff}
+.kpi small{color:var(--mute)}.kpi b{display:block;font:600 clamp(24px,3vw,32px)/1.1 Montserrat,Inter,sans-serif;margin:6px 0 2px;white-space:nowrap}.kpi span{font-size:13px;color:var(--mute)}
+.kpi.hl{background:#141210;border-color:#3a2b1f;color:var(--cream)}.kpi.hl b{color:var(--copper)}.kpi.hl small,.kpi.hl span{color:#b9ad9c}
 .bar{height:8px;border-radius:9px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:9px}
 .row{display:flex;align-items:center;gap:10px}.row.sb{justify-content:space-between}.wrap{flex-wrap:wrap}
 .list{display:grid}.li{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}.li:first-child{border-top:0}
@@ -152,7 +153,7 @@ el.addEventListener('click',hide);t=setTimeout(hide,rm?1000:3200)})();
 .avs{display:flex}.avs .av+.av{margin-left:-8px}
 .badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;padding:2px 9px;border-radius:99px;background:var(--soft);white-space:nowrap}
 .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
-.s-todo{color:var(--mute)}.s-doing{color:var(--acc)}.s-review{color:var(--warn)}.s-client{color:var(--vio)}.s-done{color:var(--ok)}.s-bad{color:var(--bad)}
+.s-todo{color:var(--mute)}.s-doing{color:var(--prog)}.s-review{color:var(--warn)}.s-client{color:var(--vio)}.s-done{color:var(--ok)}.s-bad{color:var(--bad)}
 .tag{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--acc2);color:var(--acc);white-space:nowrap}
 .due{font-size:12px;white-space:nowrap;color:var(--mute)}.due.late{color:var(--bad);font-weight:600}.due.soon{color:var(--warn);font-weight:600}
 table{width:100%;border-collapse:collapse}th{text-align:left;font-weight:500;color:var(--mute);font-size:13px;padding:10px 12px;border-bottom:1px solid var(--line)}
@@ -178,7 +179,7 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--soft)}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .cal .h{padding:8px;font-size:12px;color:var(--mute);background:var(--soft);text-align:center}
 .cal .d{min-height:104px;border-top:1px solid var(--line);border-left:1px solid var(--line);padding:6px;display:grid;align-content:start;gap:4px}
-.cal .d:nth-child(7n+1){border-left:0}.cal .d.out{background:var(--soft);opacity:.55}.cal .d.today .dn{background:var(--acc);color:#fff}
+.cal .d:nth-child(7n+1){border-left:0}.cal .d.out{background:var(--soft);opacity:.55}.cal .d.today .dn{background:var(--acc);color:var(--on-acc)}
 .dn{font-size:12px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center}
 .ev{font-size:11px;padding:2px 6px;border-radius:5px;background:var(--acc2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:0;text-align:left;width:100%}
 @media(max-width:600px){.cal .d{min-height:64px}.ev{font-size:0;height:6px;padding:0}}
@@ -225,7 +226,7 @@ const ST={todo:'To do',doing:'In progress',review:'Internal review',client:'Clie
 const ORDER=['todo','doing','review','client','done'];
 const SERVICES=['Social Media Management','Video Production','Graphic Design','Branding','Digital Marketing','Website Development','Performance Marketing'];
 const SHORT={'Social Media Management':'Social media','Video Production':'Video','Graphic Design':'Design','Branding':'Branding','Digital Marketing':'Digital','Website Development':'Website','Performance Marketing':'Performance'};
-const COLORS=['#3d5afe','#e4572e','#17a398','#b5179e','#d98a00','#5c677d','#2a9d8f'];
+const COLORS=['#9a5a2b','#3b6e8f','#5f7a4f','#8a4f6b','#a8842f','#5c5852','#2f6f6a'];
 
 const P={grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',brief:'M3 7h18v13H3zM8 7V4h8v3M3 12h18',folder:'M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',board:'M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v13h-4z',check:'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9',cal:'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4',money:'M2 6h20v12H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 9v.01M18 15v.01',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',bell:'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0',plus:'M12 5v14M5 12h14',x:'M6 6l12 12M18 6L6 18',menu:'M3 6h18M3 12h18M3 18h18',inbox:'M22 12h-6l-2 3h-4l-2-3H2M5 5h14l3 7v7H2v-7z',link:'M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1',out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3',leave:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2',user:'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',send:'M22 2L11 13M22 2l-7 20-4-9-9-4z',mail:'M3 5h18v14H3zM3 6l9 7 9-7',phone:'M7 2h10v20H7zM11 18h2'};
 const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]}"/></svg>`;
@@ -361,9 +362,9 @@ function render(){
   const m=me(),al=alerts();
   root.innerHTML=`<div class="app">
   <div class="shade ${ui.menu?'open':''}" data-act="menu"></div>
-  <aside class="side ${ui.menu?'open':''}"><div class="brand">${logo()}Prism Media</div>
+  <aside class="side ${ui.menu?'open':''}"><div class="brand">${logo()}<span class="bt">PRISM<small>MEDIA</small></span></div>
     ${NAV[r].map(([v,l,i])=>{const n=navCount(v);return `<button class="nav ${ui.view===v?'on':''}" data-act="go" data-v="${v}">${ic(i)}${l}${n?`<span class="n">${n}</span>`:''}</button>`}).join('')}
-    <div class="me">${av(m.id)}<div style="flex:1"><b style="color:#fff">${esc(m.name)}</b><small>${esc(m.title)}</small></div><button class="nav" style="width:44px;padding:0;justify-content:center" data-act="logout" title="Sign out" aria-label="Sign out">${ic('out')}</button></div>
+    <div class="me">${av(m.id)}<div style="flex:1"><b style="color:var(--cream)">${esc(m.name)}</b><small>${esc(m.title)}</small></div><button class="nav" style="width:44px;padding:0;justify-content:center" data-act="logout" title="Sign out" aria-label="Sign out">${ic('out')}</button></div>
   </aside>
   <div class="main"><div class="top"><button class="ib menu" data-act="menu" aria-label="Menu">${ic('menu')}</button><h1>${TITLES[ui.view]}</h1><div class="sp"></div>
     ${r!=='client'&&['tasks','projects','clients','finance','home'].includes(ui.view)?addBtn():''}
@@ -403,7 +404,7 @@ function authSubmit(){if(LIVE)return liveAuth();const A=ui.auth;A.err='';
 function loginView(){const A=ui.auth;let body;
   const err=A.err?`<p class="aerr" role="alert">${esc(A.err)}</p>`:'';
   if(A.complete){body=completeView()}else if(A.wait){const u=U(A.wait);const rej=u.status==='rejected';
-    body=`<div class="wait"><span class="ico" style="width:56px;height:56px;${rej?'background:#fdecec;color:var(--bad)':''}">${ic(rej?'x':'leave')}</span>
+    body=`<div class="wait"><span class="ico" style="width:56px;height:56px;${rej?'background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)':''}">${ic(rej?'x':'leave')}</span>
     <h2 style="font-size:26px">${rej?'Access not approved':'Request sent to the admin'}</h2>
     <p class="mute" style="margin:0">${rej?'The Prism Media admin hasn’t given this account access. If you think that’s a mistake, contact the admin.':`Thanks, ${esc(u.name.split(' ')[0])}. You’ll be able to sign in as soon as the admin approves your account.`}</p>
     <dl class="meta"><dt>Gmail</dt><dd>${esc(u.email)}</dd><dt>Mobile</dt><dd>${fmtPh(u.phone)}</dd><dt>Status</dt><dd><span class="badge ${rej?'s-bad':'s-review'}">${rej?'Rejected':'Pending approval'}</span></dd></dl>
@@ -426,7 +427,7 @@ function loginView(){const A=ui.auth;let body;
      :`<p style="margin:0">Enter the 6-digit code sent to <b>${mask(A.phone)}</b></p>${LIVE?'':`<div class="demo-otp">Demo mode — no SMS is sent. Your code is <b>${A.code}</b></div>`}${field('a-otp','One-time code',`<input class="inp otp" id="a-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">`)}<button class="btn pri big" type="submit">Verify and sign in</button><div class="row sb"><button type="button" class="lnk" data-act="a-change">Change number</button><button type="button" class="lnk" data-act="a-resend">Resend code</button></div>`}</form>
     ${LIVE?'<p class="mute" style="margin:0">New here? Sign in with your Gmail or mobile number, add a few details, and the admin will approve your access.</p>':'<p class="mute" style="margin:0">New to Prism Media? <button class="lnk" data-act="a-mode" data-v="up">Request access</button></p>'}
     ${LIVE?'':`<details class="demo"><summary>Demo accounts</summary><div class="list">${[['Admin','prismmedia.admin@gmail.com','9000000001'],['Team member','ananya.rao@gmail.com','9000000002'],['Client','vikram@spiceroute.in','9848012345'],['Pending approval','priya.designs@gmail.com','9876543210']].map(([r,e,p])=>`<div class="li"><div class="t"><b style="font-weight:500">${r}</b><br><small>${e} · ${fmtPh(p)}</small></div><button class="btn sm" data-act="demo" data-e="${e}">Gmail</button><button class="btn sm" data-act="demo" data-p="${p}">Mobile</button></div>`).join('')}</div></details>`}`}
-  return `<div class="login"><section class="hero"><div class="brand">${logo()}Prism Media</div>${logo(true)}<div><h1>Every client, project and deadline in one place.</h1><p>The Prism Media workspace for the team, the work and the people we make it for.</p></div></section><section class="signin">${body}</section></div>`}
+  return `<div class="login"><section class="hero"><div class="brand">${logo()}<span class="bt">PRISM<small>MEDIA</small></span></div>${logo(true)}<div><h1>Every client, project and deadline in one place.</h1><p>The Prism Media workspace for the team, the work and the people we make it for.</p></div></section><section class="signin">${body}</section></div>`}
 
 /* ---------- access requests (admin) ---------- */
 const stBadge=u=>u.status==='approved'?'<span class="badge s-done">Active</span>':u.status==='pending'?'<span class="badge s-review">Pending</span>':'<span class="badge s-bad">No access</span>';
@@ -505,7 +506,7 @@ VIEWS.calendar=()=>{const now=new Date();if(!ui.cal)ui.cal={y:now.getFullYear(),
 const stats=e=>{const mine=db.tasks.filter(t=>t.assignee===e.id),done=mine.filter(t=>t.status==='done');const ontime=done.filter(t=>t.doneAt<=t.due).length;
   return {open:mine.length-done.length,done:done.length,rate:done.length?Math.round(ontime/done.length*100):null,over:mine.filter(t=>t.status!=='done'&&diff(t.due)<0).length}};
 VIEWS.team=()=>`<div class="grid g3" style="margin-bottom:16px">${emps().map(e=>{const s=stats(e);return `<div class="card"><div class="row">${av(e.id)}<div><b>${esc(e.name)}</b><br><small class="mute">${esc(e.title)}</small></div></div>
-  <div class="row sb" style="margin-top:14px;text-align:center">${[['Open',s.open],['Done',s.done],['On time',s.rate==null?'—':s.rate+'%'],['Overdue',s.over]].map(([l,v])=>`<div><b style="font:600 20px Sora">${v}</b><br><small class="mute">${l}</small></div>`).join('')}</div></div>`}).join('')}
+  <div class="row sb" style="margin-top:14px;text-align:center">${[['Open',s.open],['Done',s.done],['On time',s.rate==null?'—':s.rate+'%'],['Overdue',s.over]].map(([l,v])=>`<div><b style="font:600 20px Montserrat,Inter,sans-serif">${v}</b><br><small class="mute">${l}</small></div>`).join('')}</div></div>`}).join('')}
   <button class="card" style="border-style:dashed;display:grid;place-items:center;color:var(--mute);min-height:130px" data-act="new-member">${ic('plus').replace('<svg','<svg width="22" height="22"')}Add team member</button></div>
   <div class="card"><h3>Leave requests</h3>${leaveTable(db.leaves,true)}</div>`;
 const leaveTable=(ls,admin)=>ls.length?`<table class="stack"><thead><tr><th>Person</th><th>Dates</th><th>Reason</th><th>Status</th>${admin?'<th></th>':''}</tr></thead><tbody>${ls.map(l=>`<tr><td>${esc(U(l.userId).name)}</td><td>${fmtD(l.from)} – ${fmtD(l.to)}</td><td>${esc(l.reason)}</td><td><span class="badge ${l.status==='Approved'?'s-done':l.status==='Declined'?'s-bad':'s-review'}">${l.status}</span></td>${admin?`<td>${l.status==='Pending'?`<div class="row"><button class="btn sm" data-act="leave" data-id="${l.id}" data-v="Declined">Decline</button><button class="btn sm ok" data-act="leave" data-id="${l.id}" data-v="Approved">Approve</button></div>`:''}</td>`:''}</tr>`).join('')}</tbody></table>`:'<div class="empty">No leave requests.</div>';
@@ -536,7 +537,7 @@ VIEWS.leave=()=>`<div class="tools"><button class="btn pri" data-act="new-leave"
 
 /* ---------- client views ---------- */
 VIEWS.overview=()=>{const ps=myProjects(),c=C(me().clientId),rv=myTasks().filter(t=>t.status==='client');
-  return `<div class="card" style="background:var(--side);color:#fff;border:0;margin-bottom:16px;display:flex;gap:20px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:240px"><h2 style="font-size:24px">Welcome, ${esc(me().name)}</h2><p style="color:#aab0bf;margin:.4em 0 0">${esc(c.name)} · ${ps.length} active project${ps.length===1?'':'s'} with Prism Media</p></div>
+  return `<div class="card" style="background:#0f0e0d;color:var(--cream);border:1px solid #2e2620;margin-bottom:16px;display:flex;gap:20px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:240px"><h2 style="font-size:24px">Welcome, ${esc(me().name)}</h2><p style="color:#b3aa9c;margin:.4em 0 0">${esc(c.name)} · ${ps.length} active project${ps.length===1?'':'s'} with Prism Media</p></div>
   ${rv.length?`<button class="btn pri" data-act="go" data-v="reviews">${rv.length} item${rv.length===1?'':'s'} need your review</button>`:'<span class="badge s-done" style="background:#ffffff14">All caught up</span>'}</div>
   <div class="grid g3">${ps.map(p=>{const pc=prog(p);const ts=db.tasks.filter(t=>t.projectId===p.id);return `<div class="card" style="display:grid;gap:12px"><div class="row sb"><span class="tag">${esc(SHORT[p.service]||p.service)}</span>${dueTag(p.due,pc===100)}</div><h3 style="margin:0;font-size:17px">${esc(p.name)}</h3>
   <div><div class="row sb" style="font-size:13px;margin-bottom:6px"><span class="mute">${ts.filter(t=>t.status==='done').length} of ${ts.length} deliverables done</span><b>${pc}%</b></div><div class="bar"><i style="width:${pc}%"></i></div></div><div class="avs">${p.team.map(av).join('')}</div></div>`}).join('')}</div>${ps.length?'':'<div class="empty">Your account is ready. Projects will appear here once the Prism Media team sets them up — meanwhile you can send a request.</div>'}`};
@@ -759,7 +760,7 @@ async function uploadFile(file){const t=db.tasks.find(x=>x.id===ui.task);if(!t)r
   toast('Uploading '+file.name+'…');const path=`${t.id}/${Date.now()}-${file.name.replace(/[^\w.\-]+/g,'_')}`;
   const {error}=await sb.storage.from('task-files').upload(path,file);if(error){toast('Upload failed: '+error.message);return}
   t.files.push({name:file.name,path});save();render();toast('File uploaded')}
-async function boot(){$('#root').innerHTML='<div style="padding:40px;font-family:Sora">Prism Media — connecting…</div>';
+async function boot(){$('#root').innerHTML='<div style="padding:40px;font-family:Montserrat,sans-serif">Prism Media — connecting…</div>';
   try{if(!window.supabase)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js';sc.onload=ok;sc.onerror=()=>no(new Error('Could not load the Supabase library. Check your internet connection.'));document.head.append(sc)});
     sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey);
     sb.auth.onAuthStateChange((ev,s)=>{if(ev==='TOKEN_REFRESHED')return;setTimeout(()=>handleSession(s),0)});
