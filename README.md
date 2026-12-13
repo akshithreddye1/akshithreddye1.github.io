@@ -6,7 +6,14 @@ One app for the agency's admins, team members and clients.
 
 - **Admins** manage clients, services, projects, tasks, invoices and team, and approve who can sign in.
 - **Team members** see their tasks, upload work, comment and apply for leave.
-- **Clients** see their projects, review and approve work, and raise requests.
+- **Clients** see their projects, review and approve work, approve social posts, chat with the team and raise requests.
+
+## Screens
+- **Work:** dashboard, projects, tasks (drag-and-drop board), approvals, calendar, content calendar, messages
+- **Clients & sales:** clients, leads & follow-ups (pipeline, WhatsApp/call buttons, convert to client), services, finance
+- **Team:** team, attendance (check-in, end-of-day reports, office hours), time per client (timer, ₹ per hour per client), reports
+- **Admin:** access requests, role access (choose what each role or person can see), change history (every add/change/delete, CSV export)
+- **Team members** also get *My day*: check in, today's tasks, posts and follow-ups, and an end-of-day report.
 
 ## How sign-in works
 1. A new person signs in with Google (Gmail) and fills in a few details.

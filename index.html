@@ -196,6 +196,31 @@ tbody tr.click{cursor:pointer}tbody tr.click:hover{background:var(--soft)}
 .cm small{color:var(--mute);display:block;margin-bottom:3px}
 .pop{position:absolute;right:max(3vw,16px);top:64px;width:min(360px,92vw);background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px #0003;padding:8px 14px;z-index:20}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:60;font-size:14px}
+
+.navh{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7d7468;padding:14px 12px 4px}
+.chat{display:grid;grid-template-columns:minmax(240px,320px) 1fr;border:1px solid var(--line);border-radius:14px;background:var(--panel);height:calc(100vh - 140px);min-height:460px;overflow:hidden}
+.ths{border-right:1px solid var(--line);overflow-y:auto}
+.th{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 14px;color:inherit}
+.th.on,.th:hover{background:var(--soft)}
+.thi{width:36px;height:36px;border-radius:9px;background:var(--acc2);color:var(--acc);display:grid;place-items:center;flex:none}.thi svg{width:18px;height:18px}
+.tht{display:grid;gap:2px;min-width:0;flex:1}.tht small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.th .n{background:var(--copper);color:#140d07;font-weight:600;border-radius:99px;font-size:12px;padding:0 7px}
+.thread{display:flex;flex-direction:column;min-width:0;min-height:0}
+.thh{display:flex;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}.thh .back{display:none}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.msg{max-width:78%;align-self:flex-start;background:var(--soft);border-radius:12px;padding:8px 12px;overflow-wrap:anywhere}
+.msg.mine{align-self:flex-end;background:var(--acc2)}.msg.int{outline:1px dashed var(--warn)}
+.msg small{display:block;color:var(--mute);font-size:12px;margin-bottom:2px}
+.lnk.sm{min-height:0;padding:0 0 0 8px;font-size:12px;font-weight:500}
+.compose{border-top:1px solid var(--line);padding:12px;display:grid;gap:8px}
+@media(max-width:800px){.chat{grid-template-columns:1fr;height:calc(100vh - 120px)}.chat.open .ths{display:none}.chat:not(.open) .thread{display:none}.thh .back{display:grid}}
+.tform{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.tmr{font:600 28px Montserrat,Inter,sans-serif;font-variant-numeric:tabular-nums}
+.tools .sp{flex:1}
+.tdyg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tdy{display:grid;gap:2px;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:12px;color:inherit}.tdy b{font:600 22px Montserrat,Inter,sans-serif}.tdy small{color:var(--mute)}
+.ev.ps{background:var(--soft);border-left:3px solid currentColor;cursor:pointer}.ev.ps span{color:var(--ink)}
+.board.b6{grid-template-columns:repeat(6,minmax(200px,1fr))}
 </style>
 
 <script>
@@ -238,12 +263,13 @@ function seed(){return {version:2,services:DEFAULT_SERVICES(),invites:[],adminRe
 const KEY='prism-media-v1';
 const CFG=window.PRISM_CONFIG||{};const LIVE=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);
 const PHONE_LOGIN=false; // turn on once an SMS provider (e.g. MSG91, with DLT registration) is connected in Supabase
-const emptyDb=()=>({version:2,services:[],invites:[],adminReqs:[],users:[],clients:[],projects:[],tasks:[],invoices:[],requests:[],leaves:[],activity:[]});
+const emptyDb=()=>({version:2,services:[],invites:[],adminReqs:[],users:[],clients:[],projects:[],tasks:[],invoices:[],requests:[],leaves:[],activity:[],timeLogs:[],leads:[],messages:[],posts:[],attendance:[],changes:[],settings:{}});
 let db,session,sb=null;
 db=emptyDb();
 if(!LIVE&&!db.services)db.services=DEFAULT_SERVICES();
 if(!db.adminReqs)db.adminReqs=[];
-const save=()=>{if(LIVE)return liveSave();try{localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem(KEY+'-s',JSON.stringify(session))}catch(e){}};
+{const ex=!LIVE&&typeof demoExtras==='function'?demoExtras():{};for(const k of ['timeLogs','leads','messages','posts','attendance','changes'])if(!db[k])db[k]=ex[k]||[];if(!db.settings)db.settings=ex.settings||{}}
+const save=()=>{if(LIVE)return liveSave();demoAudit();try{localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem(KEY+'-s',JSON.stringify(session))}catch(e){}};
 const A0=()=>({mode:'in',method:'google',step:'enter',email:'',phone:'',code:'',err:'',wait:null,f:null});
 const ui={auth:A0(),view:null,proj:'',who:'',q:'',cq:'',cal:null,task:null,modal:null,menu:false,bell:false,pick:'admin'};
 
@@ -290,19 +316,19 @@ function alerts(){const r=role(),a=[];
     myTasks().filter(t=>t.status!=='done'&&t.status!=='client'&&t.status!=='review'&&diff(t.due)<=2).forEach(t=>a.push({t:t.title,s:diff(t.due)<0?'Overdue':'Due '+fmtD(t.due),go:'tasks'}));
   }else{
     myTasks().filter(t=>t.status==='client').forEach(t=>a.push({t:`Ready for your review: ${t.title}`,s:Pj(t.projectId).name,go:'reviews'}));
-  }return a}
-const navCount=v=>{if(v==='access')return db.users.filter(u=>u.status==='pending').length+(me().owner?(db.adminReqs||[]).filter(r=>r.status==='Pending').length:0);if(v==='approvals')return db.tasks.filter(t=>t.status==='review').length+db.requests.filter(q=>q.status==='New').length;if(v==='reviews')return myTasks().filter(t=>t.status==='client').length;return 0};
+  }alertsX(r,a);return a}
+const navCount=v=>{if(v==='access')return db.users.filter(u=>u.status==='pending').length+(me().owner?(db.adminReqs||[]).filter(r=>r.status==='Pending').length:0);if(v==='approvals')return db.tasks.filter(t=>t.status==='review').length+db.requests.filter(q=>q.status==='New').length;if(v==='reviews')return myTasks().filter(t=>t.status==='client').length;return navCountX(v)};
 
 function render(){
   const root=$('#root');
   if(session){const su=db.users.find(u=>u.id===session.uid);if(!su||su.status!=='approved'){if(su)ui.auth.wait=su.id;session=null}}
   if(!session){root.innerHTML=loginView();return}
-  const r=role();if(!ui.view||!NAV[r].some(n=>n[0]===ui.view))ui.view=NAV[r][0][0];
+  const r=role(),NV=navFor(r);if(!ui.view||!NV.some(n=>n[0]!=='§'&&n[0]===ui.view))ui.view=NV.find(n=>n[0]!=='§')[0];
   const m=me(),al=alerts();
   root.innerHTML=`<div class="app">
   <div class="shade ${ui.menu?'open':''}" data-act="menu"></div>
   <aside class="side ${ui.menu?'open':''}"><div class="brand">${logo()}<span class="bt">PRISM<small>MEDIA</small></span></div>
-    ${NAV[r].map(([v,l,i])=>{const n=navCount(v);return `<button class="nav ${ui.view===v?'on':''}" data-act="go" data-v="${v}">${ic(i)}${l}${n?`<span class="n">${n}</span>`:''}</button>`}).join('')}
+    ${NV.map(([v,l,i])=>{if(v==='§')return `<div class="navh">${l}</div>`;const n=navCount(v);return `<button class="nav ${ui.view===v?'on':''}" data-act="go" data-v="${v}">${ic(i)}${l}${n?`<span class="n">${n}</span>`:''}</button>`}).join('')}
     <div class="me">${av(m.id)}<div style="flex:1"><b style="color:var(--cream)">${esc(m.name)}</b><small>${esc(m.title)}</small></div><button class="nav" style="width:44px;padding:0;justify-content:center" data-act="logout" title="Sign out" aria-label="Sign out">${ic('out')}</button></div>
   </aside>
   <div class="main"><div class="top"><button class="ib menu" data-act="menu" aria-label="Menu">${ic('menu')}</button><h1>${TITLES[ui.view]}</h1><div class="sp"></div>
@@ -311,12 +337,12 @@ function render(){
     ${ui.bell?`<div class="pop"><div class="row sb" style="padding:8px 0"><b>Notifications</b><small class="mute">${al.length}</small></div><div class="list">${al.length?al.map(a=>`<div class="li" style="cursor:pointer" data-act="go" data-v="${a.go}"><div class="t">${esc(a.t)}<br><small>${esc(a.s)}</small></div></div>`).join(''):'<p class="mute">You’re all caught up.</p>'}</div></div>`:''}
     <div class="page">${VIEWS[ui.view]()}</div></div></div>
   ${ui.task?drawer():''}${ui.modal?`<div class="ov" style="z-index:50" data-act="close-bg"><form class="modal" id="mf">${ui.modal.html}</form></div>`:''}`;
-  bindDrag();ui.anim=false;
+  bindDrag();ui.anim=false;{const ms=$('#msgs');if(ms)ms.scrollTop=ms.scrollHeight}
 }
 const addBtn=()=>{const v=ui.view,r=role();
   if(v==='tasks'&&r==='admin')return `<button class="btn pri" data-act="new-task">${ic('plus')}New task</button>`;
   if(v==='projects'&&r==='admin')return `<button class="btn pri" data-act="new-project">${ic('plus')}New project</button>`;
-  if(v==='clients')return `<button class="btn pri" data-act="new-client">${ic('plus')}Add client</button>`;
+  if(v==='clients'&&r==='admin')return `<button class="btn pri" data-act="new-client">${ic('plus')}Add client</button>`;
   if(v==='finance')return `<button class="btn pri" data-act="new-invoice">${ic('plus')}New invoice</button>`;
   if(v==='home')return `<button class="btn" data-act="new-leave">${ic('leave')}Request leave</button>`;
   return ''};
@@ -392,7 +418,7 @@ VIEWS.dashboard=()=>{
    <div class="kpi"><small>Open tasks</small><b>${open.length}</b><span>${open.filter(t=>diff(t.due)<0).length} overdue</span></div>
    <div class="kpi"><small>Active clients</small><b>${db.clients.filter(c=>c.status==='Active').length}</b><span>${db.projects.length} projects running</span></div>
    <div class="kpi"><small>Outstanding</small><b>${inr(outs.reduce((s,i)=>s+i.amount,0))}</b><span>${od.length} overdue invoice${od.length===1?'':'s'}</span></div></div>
-  <div class="grid g2">
+  ${todayCard()}<div class="grid g2">
    <div class="card"><h3>Due in the next 7 days <button class="btn sm ghost" data-act="go" data-v="tasks">Open board</button></h3><div class="list">${week.length?week.slice(0,7).map(taskLi).join(''):'<div class="empty">Nothing due this week.</div>'}</div></div>
    <div class="card"><h3>Team workload <small class="mute">open tasks</small></h3><div class="list">${load.map(({e,n})=>`<div class="li">${av(e.id)}<div class="t"><div class="row sb"><span>${esc(e.name)}</span><b>${n}</b></div><div class="bar" style="margin-top:6px"><i style="width:${n/mx*100}%;${n>=4?'background:var(--warn)':''}"></i></div></div></div>`).join('')}</div></div>
    <div class="card"><h3>Projects at a glance</h3><div class="list">${db.projects.map(p=>`<div class="li"><div class="t"><div class="row sb"><span><b>${esc(p.name)}</b> <small>· ${esc(C(p.clientId).name)}</small></span>${dueTag(p.due)}</div><div class="bar" style="margin-top:6px"><i style="width:${prog(p)}%"></i></div></div></div>`).join('')}</div></div>
@@ -404,7 +430,7 @@ const taskLi=t=>`<div class="li" style="cursor:pointer" data-act="open" data-id=
 VIEWS.clients=()=>{const q=ui.cq.toLowerCase();const list=db.clients.filter(c=>(c.name+c.industry+c.contact).toLowerCase().includes(q));
   return `<div class="tools"><div class="search">${ic('search')}<input class="inp" id="cq" placeholder="Search clients" value="${esc(ui.cq)}"></div><span class="mute">${list.length} client${list.length===1?'':'s'}</span></div>
   <div class="card" style="padding:4px 8px"><table class="stack"><thead><tr><th>Client</th><th>Industry</th><th>Services</th><th>Contact</th><th class="num">Retainer / mo</th><th>Projects</th><th>Status</th></tr></thead><tbody>
-  ${list.map(c=>`<tr class="click" data-act="edit-client" data-id="${c.id}"><td><b>${esc(c.name)}</b></td><td>${esc(c.industry)}</td><td><div class="chips" style="gap:4px">${c.services.map(s=>`<span class="tag">${esc(SHORT[s]||s)}</span>`).join('')}</div></td><td>${esc(c.contact)}<br><small class="mute">${esc(c.phone)}</small></td><td class="num">${inr(c.retainer)}</td><td>${db.projects.filter(p=>p.clientId===c.id).length}</td><td><span class="badge ${c.status==='Active'?'s-done':'s-todo'}">${esc(c.status)}</span></td></tr>`).join('')}
+  ${list.map(c=>`<tr ${role()==='admin'?`class="click" data-act="edit-client" data-id="${c.id}"`:''}><td><b>${esc(c.name)}</b></td><td>${esc(c.industry)}</td><td><div class="chips" style="gap:4px">${c.services.map(s=>`<span class="tag">${esc(SHORT[s]||s)}</span>`).join('')}</div></td><td>${esc(c.contact)}<br><small class="mute">${esc(c.phone)}</small></td><td class="num">${role()==='admin'?inr(c.retainer):'—'}</td><td>${db.projects.filter(p=>p.clientId===c.id).length}</td><td><span class="badge ${c.status==='Active'?'s-done':'s-todo'}">${esc(c.status)}</span></td></tr>`).join('')}
   </tbody></table>${list.length?'':'<div class="empty">No clients match.</div>'}</div>`};
 
 VIEWS.projects=()=>{const ps=myProjects();
@@ -589,6 +615,7 @@ function openM(kind,id){let h='';
   if(kind==='leave')h=`<h2>Request leave</h2><div class="f2">${field('m-f','From',`<input class="inp" type="date" id="m-f" required value="${day(7)}">`)}${field('m-to','To',`<input class="inp" type="date" id="m-to" required value="${day(7)}">`)}</div>${field('m-rs','Reason',`<input class="inp" id="m-rs" required>`)}${foot('Send request')}`;
   if(kind==='changes')h=`<h2>Request changes</h2><p class="mute" style="margin:0">Tell ${esc(U(db.tasks.find(t=>t.id===id).assignee).name)} what to fix.</p>${field('m-x','Notes',`<textarea class="inp" id="m-x" rows="4" required></textarea>`)}${foot('Send back')}`;
   if(kind==='invite')h=`<h2>Add team member</h2><p style="margin:0">Send them the app link. They sign in with their Gmail and add their role — their request then appears under <b>Access</b> for you to approve.</p><div class="row"><input class="inp" readonly id="inv" value="${esc(location.origin+location.pathname)}"><button type="button" class="btn" data-act="copy-link">Copy</button></div><div class="row" style="justify-content:flex-end"><button type="button" class="btn pri" data-act="close">Done</button></div>`;
+  {const x=openMX(kind,id);if(x!==null)h=x}
   if(kind.startsWith('del-')){const k=kind.slice(4),d=delInfo(k,id);h=`<h2>Delete ${k}?</h2><p style="margin:0"><b>${esc(d.name)}</b> will be removed permanently. ${esc(d.what)}</p><p class="mute" style="margin:0">This can't be undone.</p>${foot('Delete '+k).replace('class="btn pri" type="submit"','class="btn danger solid" type="submit"')}`}
   ui.modal={kind,id,html:h};ui.bell=false;render();setTimeout(()=>$('#mf input,#mf textarea,#mf select')?.focus(),0)}
 const v=id=>($('#'+id)?.value||'').trim();
@@ -598,6 +625,8 @@ function delInfo(k,id){
   if(k==='invite'){const i=(db.invites||[]).find(x=>x.id===id)||{};return {name:i.name||i.email||i.phone,what:'Their pre-approved access is cancelled. If they sign in later, they will need to request access.'}}
   if(k==='service'){const s=(db.services||[]).find(x=>x.id===id)||{};return {name:s.name,what:'Clients and projects that already use it keep it; it just stops appearing as a choice.'}}
   if(k==='project'){const p=Pj(id),nt=db.tasks.filter(t=>t.projectId===id).length;return {name:p.name,what:`This also deletes its ${nt} task${nt===1?'':'s'} and their comments.`}}
+  if(k==='lead'){const l=(db.leads||[]).find(x=>x.id===id)||{};return {name:l.name,what:'Its notes and follow-ups are deleted too.'}}
+  if(k==='post'){const p=(db.posts||[]).find(x=>x.id===id)||{};return {name:p.title,what:'It is removed from the content calendar.'}}
   const t=db.tasks.find(x=>x.id===id)||{};return {name:t.title,what:'Its comments are deleted too.'}}
 function doDelete(k,id){
   let table,name;
@@ -609,6 +638,8 @@ function doDelete(k,id){
   else if(k==='invite'){const i=(db.invites||[]).find(x=>x.id===id)||{};name=i.name||i.email;db.invites=db.invites.filter(x=>x.id!==id);table='invites'}
   else if(k==='service'){name=((db.services||[]).find(x=>x.id===id)||{}).name;db.services=db.services.filter(x=>x.id!==id);table='services'}
   else if(k==='project'){name=Pj(id).name;db.tasks=db.tasks.filter(t=>t.projectId!==id);db.projects=db.projects.filter(p=>p.id!==id);if(ui.proj===id)ui.proj='';table='projects'}
+  else if(k==='lead'){name=(db.leads.find(x=>x.id===id)||{}).name;db.leads=db.leads.filter(x=>x.id!==id);table='leads'}
+  else if(k==='post'){name=(db.posts.find(x=>x.id===id)||{}).title;db.posts=db.posts.filter(x=>x.id!==id);table='content_posts'}
   else{name=(db.tasks.find(x=>x.id===id)||{}).title;db.tasks=db.tasks.filter(t=>t.id!==id);table='tasks'}
   if(ui.task&&!db.tasks.some(t=>t.id===ui.task))ui.task=null;
   log(`Admin deleted ${k} “${name}”`);save();
@@ -616,6 +647,7 @@ function doDelete(k,id){
   toast(`Deleted ${k} “${name}”`)}
 function submitModal(){const {kind,id}=ui.modal;if(kind==='invite'){ui.modal=null;render();return}
   if(kind.startsWith('del-')){const k=kind.slice(4);ui.modal=null;doDelete(k,id);render();return}
+  {const r=submitMX(kind,id);if(r===false)return;if(r===true){ui.modal=null;save();render();return}}
   if(kind==='mk-admin'||kind==='rm-admin'){const u=U(id);if(kind==='mk-admin'){u.role='admin'}else{u.role='employee';if(!u.title||u.title==='Admin')u.title='Team member'}log(`Admin ${kind==='mk-admin'?'made '+u.name+' an admin':'removed admin from '+u.name}`);ui.modal=null;save();render();toast(kind==='mk-admin'?`${u.name} is now an admin`:`${u.name} is a team member again`);return}
   if(kind==='task'){const t={id:uid('t'),projectId:v('m-p'),title:v('m-t'),assignee:v('m-a'),due:v('m-d'),priority:v('m-r'),desc:v('m-x'),status:'todo',files:[],comments:[],doneAt:null};db.tasks.push(t);
     const p=Pj(t.projectId);if(!p.team.includes(t.assignee))p.team.push(t.assignee);
@@ -640,6 +672,7 @@ function setStatus(t,s){t.status=s;t.doneAt=s==='done'?today():null}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,id=el.dataset.id;
   if(a==='close-bg'&&e.target!==el)return;
   const t=id?db.tasks.find(x=>x.id===id):ui.task?db.tasks.find(x=>x.id===ui.task):null;
+  if(clickX(a,el,id))return;
   switch(a){
   case 'logout':if(LIVE){ui.task=null;ui.bell=false;sb.auth.signOut();break}session=null;ui.task=null;ui.bell=false;ui.auth=A0();save();render();break;
   case 'a-method':Object.assign(ui.auth,{method:el.dataset.v,step:'enter',err:''});render();break;
@@ -702,6 +735,279 @@ function bindDrag(){let dragId=null;
     col.addEventListener('dragleave',()=>col.classList.remove('over'));
     col.addEventListener('drop',e=>{e.preventDefault();const t=db.tasks.find(x=>x.id===(dragId||e.dataTransfer.getData('text/plain')));const s=col.dataset.col;if(!t||t.status===s){render();return}
       setStatus(t,s);log(`${me().name} moved “${t.title}” to ${ST[s]}`);save();render()})})}
+/* ---------- agency features: access, helpers ---------- */
+Object.assign(P,{chat:'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',clock:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2',target:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12zM12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',sun:'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',history:'M3 3v5h5M3.05 13A9 9 0 1 0 6 5.3L3 8M12 7v5l4 2',shield:'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',image:'M3 3h18v18H3zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM21 15l-5-5L5 21'});
+Object.assign(TITLES,{myday:'My day',content:'Content calendar',messages:'Messages',time:'Time per client',leads:'Leads & follow-ups',attendance:'Attendance',roles:'Role access',history:'Change history'});
+const SCREENS={
+  employee:[['myday','My day',['hidden','edit']],['messages','Messages',['hidden','view','edit']],['content','Content calendar',['hidden','view','edit']],['time','Time per client',['hidden','edit']],['leads','Leads & follow-ups',['hidden','view','edit']],['clients','Client list',['hidden','view']],['projects','Projects',['hidden','edit']],['calendar','Calendar',['hidden','edit']]],
+  client:[['reviews','Reviews',['hidden','edit']],['content','Content approvals',['hidden','view','edit']],['messages','Messages',['hidden','view','edit']],['requests','Requests',['hidden','edit']],['invoices','Invoices',['hidden','view']]]};
+const MODE_L={hidden:'Hidden',view:'View only',edit:'Add & edit'};
+const optL=(m,opts)=>m==='edit'?(opts.includes('view')?'Add & edit':'Visible'):MODE_L[m];
+const DEFMODE=(r,s)=>r==='employee'?(['leads','clients'].includes(s)?'hidden':'edit'):r==='client'?(s==='invoices'?'view':['time','leads','myday'].includes(s)?'hidden':'edit'):'hidden';
+const ra=()=>(db.settings&&db.settings.role_access)||{};
+function mode(s,u){u=u||me();if(u.role==='admin')return 'edit';const a=ra();return (a.users&&a.users[u.id]&&a.users[u.id][s])||(a[u.role]&&a[u.role][s])||DEFMODE(u.role,s)}
+const can=s=>mode(s)!=='hidden',canEdit=s=>mode(s)==='edit';
+const office=()=>Object.assign({start:'10:00',end:'19:00'},(db.settings||{}).office||{});
+function saveSetting(key,value){db.settings=db.settings||{};db.settings[key]=value;
+  if(!LIVE){save();render();return}
+  chain=chain.then(async()=>{const r=await sb.from('app_settings').upsert({key,value,updated_at:new Date().toISOString()});if(r.error){toast(niceErr(r.error));await loadAll();render()}});render()}
+const NAVX={
+  admin:[['§','Work'],['dashboard','Dashboard','grid'],['projects','Projects','folder'],['tasks','Tasks','board'],['approvals','Approvals','check'],['calendar','Calendar','cal'],['content','Content calendar','image'],['messages','Messages','chat'],
+    ['§','Clients & sales'],['clients','Clients','brief'],['leads','Leads','target'],['services','Services','tag'],['finance','Finance','money'],
+    ['§','Team'],['team','Team','users'],['attendance','Attendance','sun'],['time','Time per client','clock'],['reports','Reports','chart'],
+    ['§','Admin'],['access','Access','user'],['roles','Role access','shield'],['history','Change history','history']],
+  employee:[['myday','My day','sun'],['home','My work','grid'],['tasks','My tasks','board'],['projects','Projects','folder'],['calendar','Calendar','cal'],['content','Content calendar','image'],['messages','Messages','chat'],['time','Time per client','clock'],['leads','Leads','target'],['clients','Clients','brief'],['leave','Leave','leave']],
+  client:[['overview','Overview','grid'],['reviews','Reviews','check'],['content','Content','image'],['messages','Messages','chat'],['requests','Requests','inbox'],['invoices','Invoices','money']]};
+function navFor(r){const sc=(SCREENS[r]||[]).map(x=>x[0]);return (NAVX[r]||[]).filter(n=>n[0]==='§'||!sc.includes(n[0])||can(n[0]))}
+const fmtMin=m=>{m=Math.round(m||0);const h=Math.floor(m/60),mm=m%60;return h?`${h}h${mm?' '+mm+'m':''}`:`${mm}m`};
+const nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const tmFmt=x=>x?new Date(x).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'}):'—';
+const hmOf=x=>{const d=new Date(x);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const staff=()=>db.users.filter(u=>(u.role==='employee'||u.role==='admin')&&u.status==='approved');
+const nl=s=>esc(s).replace(/\n/g,'<br>');
+function delRow(k,table,id){db[k]=(db[k]||[]).filter(x=>x.id!==id);
+  if(LIVE){if(snap[k])delete snap[k][id];chain=chain.then(async()=>{const r=await sb.from(table).delete().eq('id',id);if(r.error){toast(niceErr(r.error));await loadAll()}render()})}else save();render()}
+function navCountX(v){if(!session)return 0;const r=role();
+  if(v==='messages')return unreadAll();
+  if(v==='content')return r==='client'?myPosts().filter(p=>p.status==='Client review').length:myPosts().filter(p=>p.status==='Changes'&&(r==='admin'||p.assignee===session.uid)).length;
+  if(v==='leads')return can('leads')?dueLeads().filter(l=>r==='admin'||l.owner===session.uid).length:0;
+  if(v==='myday')return r==='employee'&&!todayAtt()&&nowHM()>=office().start?1:0;
+  return 0}
+function alertsX(r,a){
+  if(r==='client'){myPosts().filter(p=>p.status==='Client review').forEach(p=>a.push({t:`Post to approve: ${p.title}`,s:`${p.platform} · ${fmtD(p.date)}`,go:'content'}))}
+  else{myPosts().filter(p=>p.status==='Changes'&&(r==='admin'||p.assignee===session.uid)).forEach(p=>a.push({t:`Changes asked on post “${p.title}”`,s:C(p.clientId).name,go:'content'}));
+    if(can('leads'))dueLeads().filter(l=>r==='admin'||l.owner===session.uid).forEach(l=>a.push({t:`Follow up: ${l.name}`,s:diff(l.next)<0?`${-diff(l.next)}d overdue`:'Due today',go:'leads'}))}
+  const un=unreadAll();if(un)a.push({t:`${un} unread message${un===1?'':'s'}`,s:'Messages',go:'messages'})}
+
+/* ---------- messages ---------- */
+const seenKey=()=>'pm-seen-'+session.uid;
+const seen=()=>{try{return JSON.parse(localStorage.getItem(seenKey())||'{}')}catch(e){return {}}};
+function markSeen(th){const s=seen();s[th]=new Date().toISOString();try{localStorage.setItem(seenKey(),JSON.stringify(s))}catch(e){}}
+function threads(){const r=role(),out=[];if(r!=='client')out.push({id:'team',name:'Team chat',sub:'Everyone at Prism Media · clients can’t see this'});
+  for(const p of myProjects())out.push({id:p.id,name:p.name,sub:C(p.clientId).name});return out}
+function threadMsgs(th){const r=role();return (db.messages||[]).filter(m=>th==='team'?!m.projectId:m.projectId===th).filter(m=>r!=='client'||!m.internal).sort((a,b)=>String(a._c||'').localeCompare(String(b._c||'')))}
+function unread(th){const s=seen()[th]||'';return threadMsgs(th).filter(m=>m.by!==session.uid&&String(m._c||'')>s).length}
+function unreadAll(){if(!session||!can('messages'))return 0;return threads().reduce((n,t)=>n+unread(t.id),0)}
+function sendMsg(){const x=v('msg-in');if(!x||!ui.chat||!canEdit('messages'))return;
+  db.messages.push({id:uid('m'),projectId:ui.chat==='team'?null:ui.chat,by:session.uid,text:x,internal:role()!=='client'&&ui.chat!=='team'&&!!$('#msg-int')?.checked,_c:new Date().toISOString()});
+  markSeen(ui.chat);save();render();$('#msg-in')?.focus()}
+VIEWS.messages=()=>{const ths=threads();if(ui.chat&&!ths.some(t=>t.id===ui.chat))ui.chat=null;const cur=ths.find(t=>t.id===ui.chat),r=role();
+  const list=ths.map(t=>{const ms=threadMsgs(t.id),last=ms[ms.length-1],n=t.id===ui.chat?0:unread(t.id);
+    return `<button class="th ${ui.chat===t.id?'on':''}" data-act="chat" data-id="${esc(t.id)}"><span class="thi">${t.id==='team'?ic('users'):ic('folder')}</span><span class="tht"><b>${esc(t.name)}</b><small>${esc(t.sub)}</small><small class="mute">${last?esc(U(last.by).name.split(' ')[0]+': '+last.text):'No messages yet'}</small></span>${n?`<span class="n">${n}</span>`:''}</button>`}).join('');
+  let pane='<div class="empty" style="margin:auto;max-width:340px">Pick a chat. Each project has its own chat, so different clients’ messages never mix.</div>';
+  if(cur){markSeen(cur.id);const ms=threadMsgs(cur.id),ed=canEdit('messages');
+    pane=`<div class="thh"><button class="ib back" data-act="chat" data-id="" aria-label="Back to chats">‹</button><div><b>${esc(cur.name)}</b><br><small class="mute">${esc(cur.sub)}</small></div></div>
+    <div class="msgs" id="msgs">${ms.length?ms.map(m=>{const mine=m.by===session.uid;return `<div class="msg ${mine?'mine':''} ${m.internal?'int':''}"><small>${esc(U(m.by).name)} · ${esc(m._c?tsFmt(m._c):'')}${m.internal?' · Team only':''}${mine||r==='admin'?`<button class="lnk sm" data-act="del-msg" data-id="${esc(m.id)}">Delete</button>`:''}</small><div>${nl(m.text)}</div></div>`}).join(''):'<p class="note" style="text-align:center;margin:auto">No messages yet. Say hello.</p>'}</div>
+    ${ed?`<div class="compose"><textarea class="inp" id="msg-in" rows="2" placeholder="Write a message… (Enter to send, Shift+Enter for a new line)"></textarea><div class="row sb">${r!=='client'&&cur.id!=='team'?'<label class="row" style="font-size:13px"><input type="checkbox" id="msg-int"> Team only (client won’t see it)</label>':'<span></span>'}<button class="btn pri" data-act="send-msg">${ic('send')}Send</button></div></div>`:'<p class="note" style="padding:12px 16px;margin:0">You can read this chat but not send messages.</p>'}`}
+  return ths.length?`<div class="chat ${cur?'open':''}"><div class="ths">${list}</div><div class="thread">${pane}</div></div>`:'<div class="empty">No chats yet. Chats appear here once you’re on a project.</div>'};
+
+/* ---------- time per client ---------- */
+const tmrKey=()=>'pm-timer-'+session.uid;
+const getTmr=()=>{try{return JSON.parse(localStorage.getItem(tmrKey())||'null')}catch(e){return null}};
+const setTmr=t=>{try{t?localStorage.setItem(tmrKey(),JSON.stringify(t)):localStorage.removeItem(tmrKey())}catch(e){}};
+function timeClients(){return role()==='admin'||can('clients')?db.clients:db.clients.filter(c=>myProjects().some(p=>p.clientId===c.id))}
+const timeProjects=cid=>db.projects.filter(p=>p.clientId===cid&&(role()==='admin'||myProjects().includes(p)));
+function addTime(){const c=v('tl-c'),h=parseFloat(v('tl-h').replace(',','.'));
+  if(!c){toast('Choose a client');return}if(!(h>0&&h<=24)){toast('Enter the hours, for example 1.5');return}
+  db.timeLogs.push({id:uid('tl'),userId:session.uid,clientId:c,projectId:v('tl-p')||null,date:v('tl-d')||today(),minutes:Math.round(h*60),note:v('tl-n')});
+  ui.tlc=c;save();render();toast(`${fmtMin(Math.round(h*60))} added to ${C(c).name}`)}
+function stopTimer(){const t=getTmr();if(!t)return;const m=Math.min(1440,Math.max(1,Math.round((Date.now()-t.start)/60000)));
+  db.timeLogs.push({id:uid('tl'),userId:session.uid,clientId:t.clientId,projectId:t.projectId||null,date:today(),minutes:m,note:t.note||''});
+  setTmr(null);save();render();toast(`${fmtMin(m)} saved for ${C(t.clientId).name}`)}
+VIEWS.time=()=>{const adm=role()==='admin',ym=ui.tm||today().slice(0,7);ui.tm=ym;
+  const logs=(db.timeLogs||[]).filter(l=>(l.date||'').startsWith(ym)&&(adm||l.userId===session.uid)).sort((a,b)=>b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id)));
+  const total=logs.reduce((s,l)=>s+l.minutes,0),cl=timeClients(),tm=getTmr();
+  const [yy,mm]=ym.split('-').map(Number),mLabel=new Date(yy,mm-1,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+  const cid=cl.some(c=>c.id===ui.tlc)?ui.tlc:(cl[0]||{}).id;
+  const form=tm?`<div class="card" style="margin-bottom:16px"><h3>Timer running</h3><div class="row wrap" style="gap:16px"><b class="tmr" id="tmr" data-start="${tm.start}">0:00:00</b><span style="flex:1">${esc(C(tm.clientId).name)}${tm.projectId?' · '+esc(Pj(tm.projectId).name):''}${tm.note?' — '+esc(tm.note):''}</span><button class="btn" data-act="tmr-cancel">Discard</button><button class="btn pri" data-act="tmr-stop">Stop & save</button></div></div>`
+    :cl.length?`<div class="card" style="margin-bottom:16px"><h3>Log time</h3><div class="tform"><select class="inp" id="tl-c" aria-label="Client">${opt(cl.map(c=>[c.id,c.name]),cid)}</select><select class="inp" id="tl-p" aria-label="Project"><option value="">No project</option>${opt(timeProjects(cid).map(p=>[p.id,p.name]))}</select><input class="inp" id="tl-n" placeholder="What did you work on?" aria-label="Work done"><input class="inp" type="date" id="tl-d" value="${today()}" aria-label="Date"><input class="inp" id="tl-h" inputmode="decimal" placeholder="Hours, e.g. 1.5" aria-label="Hours"></div><div class="row wrap" style="margin-top:10px"><button class="btn pri" data-act="tl-add">${ic('plus')}Add time</button><button class="btn" data-act="tmr-start">${ic('clock')}Start a timer instead</button></div></div>`
+    :`<div class="card" style="margin-bottom:16px"><p class="mute" style="margin:0">${adm?'Add a client first, then you can log time against it.':'You’re not on any client project yet, so there’s nothing to log time against.'}</p></div>`;
+  const nav=`<div class="tools"><button class="btn" data-act="tm" data-v="-1" aria-label="Previous month">‹</button><h2 style="font-size:20px;min-width:180px;text-align:center">${mLabel}</h2><button class="btn" data-act="tm" data-v="1" aria-label="Next month">›</button><span class="mute">${fmtMin(total)} logged</span></div>`;
+  let summary='';
+  if(adm){const by=db.clients.map(c=>({c,m:logs.filter(l=>l.clientId===c.id).reduce((s,l)=>s+l.minutes,0)})).filter(x=>x.m||x.c.status==='Active').sort((a,b)=>b.m-a.m);const mx=Math.max(1,...by.map(x=>x.m));
+    const per=staff().map(u=>{const ls=logs.filter(l=>l.userId===u.id);return {u,m:ls.reduce((s,l)=>s+l.minutes,0),n:new Set(ls.map(l=>l.clientId)).size}}).filter(x=>x.m).sort((a,b)=>b.m-a.m);
+    summary=`<div class="grid g2" style="margin-bottom:16px"><div class="card" style="padding:18px 10px"><h3 style="padding:0 8px">Time per client</h3>${by.length?`<table class="stack"><thead><tr><th>Client</th><th class="num">Hours</th><th class="num">Retainer</th><th class="num">₹ per hour</th></tr></thead><tbody>${by.map(x=>`<tr><td><b>${esc(x.c.name)}</b><div class="bar" style="margin-top:6px"><i style="width:${x.m/mx*100}%"></i></div></td><td class="num">${fmtMin(x.m)}</td><td class="num">${x.c.retainer?inr(x.c.retainer):'—'}</td><td class="num">${x.m&&x.c.retainer?inr(Math.round(x.c.retainer/(x.m/60))):'—'}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No clients yet.</div>'}<p class="note" style="padding:0 8px">₹ per hour = monthly retainer ÷ hours spent this month. A low number means the client takes more time than their fee covers.</p></div>
+    <div class="card" style="padding:18px 10px"><h3 style="padding:0 8px">Time per person</h3>${per.length?`<table class="stack"><thead><tr><th>Person</th><th class="num">Hours</th><th class="num">Clients</th></tr></thead><tbody>${per.map(x=>`<tr><td><div class="row">${av(x.u.id)}${esc(x.u.name)}</div></td><td class="num">${fmtMin(x.m)}</td><td class="num">${x.n}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No time logged this month.</div>'}</div></div>`}
+  else{const by=cl.map(c=>({c,m:logs.filter(l=>l.clientId===c.id).reduce((s,l)=>s+l.minutes,0)})).filter(x=>x.m);summary=by.length?`<div class="kpis">${by.map(x=>`<div class="kpi"><small>${esc(x.c.name)}</small><b>${fmtMin(x.m)}</b><span>this month</span></div>`).join('')}</div>`:''}
+  const table=`<div class="card" style="padding:18px 10px"><h3 style="padding:0 8px">${adm?'All time entries':'My time entries'}</h3>${logs.length?`<table class="stack"><thead><tr><th>Date</th>${adm?'<th>Person</th>':''}<th>Client</th><th>Work</th><th class="num">Time</th><th></th></tr></thead><tbody>${logs.map(l=>`<tr><td style="white-space:nowrap">${fmtD(l.date)}</td>${adm?`<td>${esc(U(l.userId).name)}</td>`:''}<td>${esc(C(l.clientId).name)}${l.projectId?`<br><small class="mute">${esc(Pj(l.projectId).name||'')}</small>`:''}</td><td>${esc(l.note||'—')}</td><td class="num">${fmtMin(l.minutes)}</td><td>${adm||l.userId===session.uid?`<button class="btn sm" data-act="del-time" data-id="${esc(l.id)}">Delete</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No time logged this month.</div>'}</div>`;
+  return form+nav+summary+table};
+
+/* ---------- leads & follow-ups ---------- */
+const STAGES=['New','Contacted','Meeting','Quote sent','Won','Lost'];
+const SOURCES=['Instagram','Facebook','Google','Referral','Website','WhatsApp','Walk-in','Other'];
+const openLeads=()=>(db.leads||[]).filter(l=>l.stage!=='Won'&&l.stage!=='Lost');
+const dueLeads=()=>openLeads().filter(l=>l.next&&diff(l.next)<=0);
+const stCls=s=>({New:'s-todo',Contacted:'s-doing',Meeting:'s-client','Quote sent':'s-review',Won:'s-done',Lost:'s-bad'}[s]||'s-todo');
+const waLink=(ph,txt)=>{const d=digits(ph);return d.length===10?`https://wa.me/91${d}${txt?'?text='+encodeURIComponent(txt):''}`:''};
+VIEWS.leads=()=>{const ed=canEdit('leads'),tab=ui.ltab||'pipe',ls=db.leads||[],open=openLeads(),due=dueLeads();
+  const kp=`<div class="kpis"><div class="kpi hl"><small>Follow-ups due</small><b>${due.length}</b><span>${due.filter(l=>diff(l.next)<0).length} overdue</span></div><div class="kpi"><small>Open leads</small><b>${open.length}</b><span>in the pipeline</span></div><div class="kpi"><small>Pipeline value</small><b>${inr(open.reduce((s,l)=>s+Number(l.value||0),0))}</b><span>per month, if all close</span></div><div class="kpi"><small>Won</small><b>${ls.filter(l=>l.stage==='Won').length}</b><span>${ls.filter(l=>l.stage==='Lost').length} lost</span></div></div>`;
+  const tools=`<div class="tools"><div class="seg" role="tablist" style="min-width:280px"><button role="tab" aria-selected="${tab==='pipe'}" data-act="ltab" data-v="pipe">Pipeline</button><button role="tab" aria-selected="${tab==='fu'}" data-act="ltab" data-v="fu">Follow-ups${due.length?` (${due.length})`:''}</button></div><span class="sp"></span>${ed?`<button class="btn pri" data-act="new-lead">${ic('plus')}New lead</button>`:''}</div>`;
+  const lcard=l=>`<article class="tc" ${ed?`data-act="edit-lead" data-id="${esc(l.id)}"`:'style="cursor:default"'}><b>${esc(l.name)}</b><small class="mute">${esc(l.service||'—')}${l.value?' · '+inr(l.value)+'/mo':''}</small><div class="row sb">${l.owner?av(l.owner):'<span></span>'}${l.next&&l.stage!=='Won'&&l.stage!=='Lost'?dueTag(l.next):''}</div></article>`;
+  let body;
+  if(tab==='pipe')body=`<div class="board b6">${STAGES.map(s=>{const col=ls.filter(l=>l.stage===s);return `<section class="col"><header><span class="badge ${stCls(s)}">${s}</span><span class="mute">${col.length}</span></header>${col.map(lcard).join('')||'<p class="note" style="padding:0 6px">None</p>'}</section>`}).join('')}</div>`;
+  else{const g=[['Overdue',l=>diff(l.next)<0],['Today',l=>diff(l.next)===0],['Next 7 days',l=>diff(l.next)>0&&diff(l.next)<=7],['Later',l=>diff(l.next)>7]];
+    const row=l=>{const wa=waLink(l.phone,`Hi ${l.contact||''}, this is Prism Media following up.`);const last=(l.notes||'').split('\n').find(Boolean);
+      return `<div class="li" style="flex-wrap:wrap"><div class="t" style="min-width:220px"><b style="font-weight:500">${esc(l.name)}</b> <span class="badge ${stCls(l.stage)}">${esc(l.stage)}</span><br><small>${esc(l.contact||'')}${l.phone?' · '+esc(l.phone):''}${l.next?' · '+fmtD(l.next):''}</small>${last?`<br><small class="mute">${esc(last)}</small>`:''}</div><span class="row wrap" style="gap:6px">${wa?`<a class="btn sm" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>`:''}${digits(l.phone).length===10?`<a class="btn sm" href="tel:+91${digits(l.phone)}">Call</a>`:''}${ed?`<button class="btn sm pri" data-act="fu" data-id="${esc(l.id)}">Log follow-up</button>`:''}</span></div>`};
+    const nodate=open.filter(l=>!l.next);
+    body=`<div class="grid g2">${g.map(([t,f])=>{const list=open.filter(l=>l.next&&f(l)).sort((a,b)=>a.next.localeCompare(b.next));return `<div class="card"><h3>${t} <span class="mute" style="font-weight:400">${list.length}</span></h3><div class="list">${list.length?list.map(row).join(''):'<p class="note">Nothing here.</p>'}</div></div>`}).join('')}${nodate.length?`<div class="card"><h3>No follow-up date <span class="mute" style="font-weight:400">${nodate.length}</span></h3><div class="list">${nodate.map(row).join('')}</div></div>`:''}</div>`}
+  return kp+tools+body};
+function leadToClient(id){const l=(db.leads||[]).find(x=>x.id===id);if(!l||role()!=='admin')return;
+  const c={id:uid('c'),name:l.name,industry:'',contact:l.contact||'',phone:l.phone||'',email:l.email||'',services:l.service?[l.service]:[],retainer:Number(l.value)||0,status:'Active'};
+  db.clients.push(c);l.clientId=c.id;l.stage='Won';log(`Lead “${l.name}” won and added as a client`);ui.modal=null;save();render();toast(`${l.name} is now a client. Open Clients to invite them to the app.`)}
+
+/* ---------- content calendar ---------- */
+const PLATFORMS=['Instagram','Facebook','YouTube','LinkedIn','Google Business','X (Twitter)','WhatsApp','Website / blog','Other'];
+const PST=['Idea','Draft','Client review','Changes','Approved','Scheduled','Posted'];
+const pCls=s=>({Idea:'s-todo',Draft:'s-doing','Client review':'s-review',Changes:'s-bad',Approved:'s-done',Scheduled:'s-client',Posted:'s-done'}[s]||'s-todo');
+function myPosts(){if(!session||!can('content'))return [];const r=role(),ps=db.posts||[];if(r==='admin')return ps;
+  if(r==='employee')return ps.filter(p=>p.assignee===session.uid||myProjects().some(x=>x.clientId===p.clientId));
+  return ps.filter(p=>p.clientId===me().clientId&&!['Idea','Draft'].includes(p.status))}
+const postClients=()=>role()==='admin'?db.clients:db.clients.filter(c=>myProjects().some(p=>p.clientId===c.id));
+function postCal(ps,act){const now=new Date();if(!ui.pc)ui.pc={y:now.getFullYear(),m:now.getMonth()};const {y,m}=ui.pc;
+  const first=new Date(y,m,1),start=new Date(y,m,1-((first.getDay()+6)%7)),t0=today();let cells='';
+  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=iso(d);
+    const ev=ps.filter(p=>p.date===k).map(p=>`<button class="ev ps ${pCls(p.status)}" ${act?`data-act="${act}" data-id="${esc(p.id)}"`:''} title="${esc(p.title+' · '+p.platform+' · '+p.status)}"><span>${esc(p.title)}</span></button>`).join('');
+    cells+=`<div class="d ${d.getMonth()!==m?'out':''} ${k===t0?'today':''}"><span class="dn">${d.getDate()}</span>${ev}</div>`}
+  return {label:first.toLocaleDateString('en-IN',{month:'long',year:'numeric'}),html:`<div class="cal">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="h">${d}</div>`).join('')}${cells}</div>`}}
+const pcNav=label=>`<button class="btn" data-act="pc" data-v="-1" aria-label="Previous month">‹</button><h2 style="font-size:20px;min-width:180px;text-align:center">${label}</h2><button class="btn" data-act="pc" data-v="1" aria-label="Next month">›</button><button class="btn ghost" data-act="pc" data-v="0">Today</button>`;
+const legend=()=>`<p class="note">${PST.map(s=>`<span class="badge ${pCls(s)}" style="margin-right:6px">${s}</span>`).join('')}</p>`;
+VIEWS.content=()=>{const r=role(),ed=canEdit('content'),all=myPosts();
+  if(r==='client'){const wait=all.filter(p=>p.status==='Client review');const cal=postCal(all,'');
+    return `${wait.length?`<h3 style="margin:0 0 10px">Waiting for your approval</h3><div class="grid g2" style="margin-bottom:16px">${wait.map(p=>`<div class="card" style="display:grid;gap:10px"><div class="row sb"><span class="tag">${esc(p.platform)}</span><small class="mute">Goes out ${fmtD(p.date)}</small></div><h3 style="margin:0;font-size:17px">${esc(p.title)}</h3>${p.caption?`<p style="margin:0;white-space:pre-wrap">${esc(p.caption)}</p>`:''}${p.media?`<a class="btn" href="${esc(p.media)}" target="_blank" rel="noopener" style="justify-self:start">${ic('link')}Open the design / video</a>`:''}${ed?`<textarea class="inp" id="pn-${esc(p.id)}" rows="2" placeholder="Notes for the team (needed if you ask for changes)"></textarea><div class="row wrap"><button class="btn" data-act="p-changes" data-id="${esc(p.id)}">Ask for changes</button><button class="btn ok" data-act="p-approve" data-id="${esc(p.id)}">Approve</button></div>`:''}</div>`).join('')}</div>`:'<div class="card" style="margin-bottom:16px"><p class="mute" style="margin:0">No posts waiting for your approval right now.</p></div>'}
+    <div class="tools">${pcNav(cal.label)}</div>${cal.html}${legend()}`}
+  const cf=ui.pcf||'';const ps=all.filter(p=>!cf||p.clientId===cf);const listV=ui.pview==='list';const cal=postCal(ps,'edit-post');
+  const tools=`<div class="tools">${listV?'':pcNav(cal.label)}<select class="inp" id="pc-f" aria-label="Client" style="max-width:220px"><option value="">All clients</option>${opt(postClients().map(c=>[c.id,c.name]),cf)}</select><div class="seg" role="tablist" style="min-width:200px"><button role="tab" aria-selected="${!listV}" data-act="pview" data-v="month">Month</button><button role="tab" aria-selected="${listV}" data-act="pview" data-v="list">List</button></div><span class="sp"></span>${ed?`<button class="btn pri" data-act="new-post">${ic('plus')}New post</button>`:''}</div>`;
+  const kp=`<div class="kpis"><div class="kpi hl"><small>With clients</small><b>${ps.filter(p=>p.status==='Client review').length}</b><span>waiting for approval</span></div><div class="kpi"><small>Changes asked</small><b>${ps.filter(p=>p.status==='Changes').length}</b><span>to fix</span></div><div class="kpi"><small>Approved & scheduled</small><b>${ps.filter(p=>p.status==='Approved'||p.status==='Scheduled').length}</b><span>ready to go</span></div><div class="kpi"><small>Posted</small><b>${ps.filter(p=>p.status==='Posted').length}</b><span>all time</span></div></div>`;
+  const list=[...ps].sort((a,b)=>a.date.localeCompare(b.date));
+  const body=listV?`<div class="card" style="padding:4px 8px">${list.length?`<table class="stack"><thead><tr><th>Date</th><th>Client</th><th>Platform</th><th>Post</th><th>Assigned</th><th>Status</th></tr></thead><tbody>${list.map(p=>`<tr class="click" data-act="edit-post" data-id="${esc(p.id)}"><td style="white-space:nowrap">${fmtD(p.date)}</td><td>${esc(C(p.clientId).name)}</td><td>${esc(p.platform)}</td><td><b style="font-weight:500">${esc(p.title)}</b>${p.note?`<br><small class="mute">Client: ${esc(p.note)}</small>`:''}</td><td>${p.assignee?esc(U(p.assignee).name):'—'}</td><td><span class="badge ${pCls(p.status)}">${esc(p.status)}</span></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No posts yet.</div>'}</div>`:cal.html+legend();
+  return kp+tools+body};
+
+/* ---------- my day + attendance ---------- */
+const todayAtt=()=>session&&(db.attendance||[]).find(a=>a.userId===session.uid&&a.date===today());
+VIEWS.myday=()=>{const a=todayAtt(),o=office(),h=new Date().getHours(),greet=h<12?'Good morning':h<17?'Good afternoon':'Good evening';const late=a&&hmOf(a.inAt)>o.start;
+  const ts=myTasks().filter(t=>t.status!=='done'&&t.status!=='client'&&(diff(t.due)<=0||t.status==='doing')).sort((x,y)=>x.due.localeCompare(y.due));
+  const posts=myPosts().filter(p=>p.assignee===session.uid&&p.date===today()&&p.status!=='Posted');
+  const fus=can('leads')?dueLeads().filter(l=>l.owner===session.uid):[];
+  const mins=(db.timeLogs||[]).filter(l=>l.userId===session.uid&&l.date===today()).reduce((s,l)=>s+l.minutes,0);
+  const days=(db.attendance||[]).filter(x=>x.userId===session.uid&&(x.date||'').startsWith(today().slice(0,7)));
+  const att=!a?`<p style="margin:0">You haven’t checked in yet. Office hours are ${o.start} – ${o.end}.</p><button class="btn pri big" data-act="check-in" style="justify-self:start">${ic('sun')}Check in</button>`
+    :!a.outAt?`<p style="margin:0">Checked in at <b>${tmFmt(a.inAt)}</b> ${late?'<span class="badge s-review">Late</span>':'<span class="badge s-done">On time</span>'}</p>${field('eod','End-of-day report',`<textarea class="inp" id="eod" rows="4" placeholder="What did you finish today? Is anything blocked?">${esc(a.report||'')}</textarea>`)}<button class="btn pri" data-act="check-out" style="justify-self:start">${ic('send')}End my day & send report</button>`
+    :`<p style="margin:0">Day done: ${tmFmt(a.inAt)} – ${tmFmt(a.outAt)} (${fmtMin((new Date(a.outAt)-new Date(a.inAt))/60000)}). Your report was sent.</p>${a.report?`<div class="cm">${nl(a.report)}</div>`:''}`;
+  return `<div class="card" style="margin-bottom:16px;display:grid;gap:12px"><div><small class="mute">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</small><h2 style="font-size:24px;margin:.2em 0 0">${greet}, ${esc(me().name.split(' ')[0])}</h2></div>${att}</div>
+  <div class="kpis"><div class="kpi hl"><small>Today’s tasks</small><b>${ts.length}</b><span>${ts.filter(t=>diff(t.due)<0).length} overdue</span></div><div class="kpi"><small>Time logged today</small><b>${fmtMin(mins)}</b><span>${can('time')?'<button class="lnk" style="min-height:0;padding:0" data-act="go" data-v="time">Log time</button>':'&nbsp;'}</span></div><div class="kpi"><small>Days checked in</small><b>${days.length}</b><span>this month · ${days.filter(x=>hmOf(x.inAt)>o.start).length} late</span></div></div>
+  <div class="grid g2"><div class="card"><h3>Today’s work <button class="btn sm ghost" data-act="go" data-v="tasks">Open board</button></h3><div class="list">${ts.length?ts.map(taskLi).join(''):'<div class="empty">Nothing due today.</div>'}</div></div>
+  <div class="card"><h3>Also today</h3><div class="list">${posts.map(p=>`<div class="li" style="cursor:pointer" data-act="go" data-v="content"><span class="ico">${ic('image')}</span><div class="t"><b style="font-weight:500">${esc(p.title)}</b><br><small>${esc(C(p.clientId).name)} · ${esc(p.platform)}</small></div><span class="badge ${pCls(p.status)}">${esc(p.status)}</span></div>`).join('')}${fus.map(l=>`<div class="li" style="cursor:pointer" data-act="go" data-v="leads"><span class="ico">${ic('target')}</span><div class="t"><b style="font-weight:500">Follow up: ${esc(l.name)}</b><br><small>${esc(l.contact||'')} ${esc(l.phone||'')}</small></div></div>`).join('')}${posts.length||fus.length?'':'<div class="empty">No posts or follow-ups due today.</div>'}</div></div></div>`};
+VIEWS.attendance=()=>{const d=ui.ad||today();ui.ad=d;const o=office(),ppl=emps().filter(u=>u.status==='approved');
+  const onLeave=u=>db.leaves.some(l=>l.userId===u.id&&l.status==='Approved'&&l.from<=d&&l.to>=d);
+  const rowsA=ppl.map(u=>{const a=(db.attendance||[]).find(x=>x.userId===u.id&&x.date===d);return {u,a,st:a?(hmOf(a.inAt)>o.start?'Late':'On time'):onLeave(u)?'On leave':'Not in'}});
+  const cnt=s=>rowsA.filter(x=>x.st===s).length,ym=d.slice(0,7);
+  const mon=ppl.map(u=>{const as=(db.attendance||[]).filter(x=>x.userId===u.id&&(x.date||'').startsWith(ym));const hrs=as.filter(x=>x.outAt).map(x=>(new Date(x.outAt)-new Date(x.inAt))/60000);return {u,n:as.length,late:as.filter(x=>hmOf(x.inAt)>o.start).length,avg:hrs.length?hrs.reduce((s,x)=>s+x,0)/hrs.length:0}});
+  return `<div class="tools"><input class="inp" type="date" id="ad" value="${d}" style="max-width:180px" aria-label="Date"><button class="btn ghost" data-act="ad-today">Today</button><span class="sp"></span><label class="row" style="gap:6px;font-size:13px">Office hours <input class="inp" type="time" id="of-s" value="${o.start}" style="width:120px" aria-label="Office opens"> – <input class="inp" type="time" id="of-e" value="${o.end}" style="width:120px" aria-label="Office closes"></label><button class="btn" data-act="of-save">Save hours</button></div>
+  <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><div class="kpi hl"><small>On time</small><b>${cnt('On time')}</b><span>of ${ppl.length}</span></div><div class="kpi"><small>Late</small><b>${cnt('Late')}</b><span>after ${o.start}</span></div><div class="kpi"><small>Not in</small><b>${cnt('Not in')}</b><span>no check-in</span></div><div class="kpi"><small>On leave</small><b>${cnt('On leave')}</b><span>approved</span></div><div class="kpi"><small>Reports sent</small><b>${rowsA.filter(x=>x.a&&x.a.outAt).length}/${ppl.length}</b><span>end of day</span></div></div>
+  <div class="card" style="padding:18px 10px;margin-bottom:16px"><h3 style="padding:0 8px">${d===today()?'Today':fmtD(d)}</h3>${ppl.length?`<table class="stack"><thead><tr><th>Person</th><th>Status</th><th>In</th><th>Out</th><th>Hours</th><th>End-of-day report</th></tr></thead><tbody>${rowsA.map(({u,a,st})=>`<tr><td><div class="row">${av(u.id)}<span>${esc(u.name)}<br><small class="mute">${esc(u.title||'')}</small></span></div></td><td><span class="badge ${st==='On time'?'s-done':st==='Late'?'s-review':st==='On leave'?'s-client':'s-bad'}">${st}</span></td><td>${a?tmFmt(a.inAt):'—'}</td><td>${a&&a.outAt?tmFmt(a.outAt):'—'}</td><td>${a&&a.outAt?fmtMin((new Date(a.outAt)-new Date(a.inAt))/60000):'—'}</td><td style="max-width:380px">${a&&a.report?nl(a.report):'<span class="mute">—</span>'}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No team members yet.</div>'}</div>
+  <div class="card" style="padding:18px 10px"><h3 style="padding:0 8px">${parse(d).toLocaleDateString('en-IN',{month:'long',year:'numeric'})} summary</h3>${ppl.length?`<table class="stack"><thead><tr><th>Person</th><th class="num">Days in</th><th class="num">Late</th><th class="num">Average day</th></tr></thead><tbody>${mon.map(x=>`<tr><td>${esc(x.u.name)}</td><td class="num">${x.n}</td><td class="num">${x.late}</td><td class="num">${x.avg?fmtMin(x.avg):'—'}</td></tr>`).join('')}</tbody></table>`:''}</div>`};
+function todayCard(){const o=office(),ppl=emps().filter(u=>u.status==='approved'),ins=(db.attendance||[]).filter(a=>a.date===today()).length;
+  const ps=db.posts||[],wk=day(-6),mins=(db.timeLogs||[]).filter(l=>l.date>=wk).reduce((s,l)=>s+l.minutes,0);
+  const it=(val,l,s,go)=>`<button class="tdy" data-act="go" data-v="${go}"><b>${val}</b><span>${l}</span><small>${s}</small></button>`;
+  return `<div class="card" style="margin-bottom:16px"><h3>Today at Prism Media</h3><div class="tdyg">${it(`${ins}/${ppl.length}`,'Checked in',`office opens ${o.start}`,'attendance')}${it(dueLeads().length,'Follow-ups due','leads to contact','leads')}${it(ps.filter(p=>p.status==='Client review').length,'Posts with clients',`${ps.filter(p=>p.status==='Changes').length} need changes`,'content')}${it(fmtMin(mins),'Time logged','last 7 days','time')}${it(unreadAll(),'Unread messages','across all chats','messages')}</div></div>`}
+
+/* ---------- change history ---------- */
+const SEC={clients:'Client',projects:'Project',tasks:'Task',invoices:'Invoice',profiles:'Person',services:'Service',invites:'Invite',client_requests:'Client request',leave_requests:'Leave request',admin_requests:'Admin request',time_logs:'Time entry',leads:'Lead',content_posts:'Post',app_settings:'Setting'};
+const ACT={insert:'added',update:'changed',delete:'deleted'};
+const shortV=x=>{x=String(x??'');if(/^[0-9a-f]{8}-[0-9a-f-]{27}$/.test(x)){const u=db.users.find(u=>u.id===x);return u?u.name:'someone'}{const o=[...db.clients,...db.projects,...db.tasks,...(db.leads||[]),...(db.posts||[])].find(o=>o.id===x);if(o)return o.name||o.title}return x===''?'(empty)':x.length>60?x.slice(0,60)+'…':x};
+const chText=c=>c?Object.entries(c).map(([k,[a,b]])=>`${k.replace(/_id$/,'').replace(/_/g,' ')}: ${shortV(a)} → ${shortV(b)}`).join(' · '):'';
+function histList(){const f=ui.hf||(ui.hf={who:'',sec:'',act:'',per:'7'});const cutoff=f.per?Date.now()-Number(f.per)*864e5:0;
+  return (db.changes||[]).filter(c=>(!f.who||c.actor_name===f.who)&&(!f.sec||c.section===f.sec)&&(!f.act||c.action===f.act)&&(!cutoff||new Date(c.at).getTime()>=cutoff))}
+function histCsv(){const q=x=>`"${String(x??'').replace(/"/g,'""')}"`;const lines=[['When','Who','Action','Section','Item','Details'].map(q).join(',')].concat(histList().map(c=>[new Date(c.at).toLocaleString('en-IN'),c.actor_name,ACT[c.action]||c.action,SEC[c.section]||c.section,shortV(c.label),chText(c.changes)].map(q).join(',')));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\n')],{type:'text/csv'}));a.download=`prism-media-change-history-${today()}.csv`;document.body.append(a);a.click();a.remove()}
+VIEWS.history=()=>{const list=histList(),f=ui.hf,all=db.changes||[],who=[...new Set(all.map(c=>c.actor_name).filter(Boolean))];
+  return `<div class="tools"><select class="inp hf" id="hf-who" aria-label="Person"><option value="">Everyone</option>${opt(who.map(x=>[x,x]),f.who)}</select><select class="inp hf" id="hf-sec" aria-label="Section"><option value="">All sections</option>${opt(Object.entries(SEC),f.sec)}</select><select class="inp hf" id="hf-act" aria-label="Action"><option value="">All actions</option>${opt([['insert','Added'],['update','Changed'],['delete','Deleted']],f.act)}</select><select class="inp hf" id="hf-per" aria-label="Period">${opt([['1','Last 24 hours'],['7','Last 7 days'],['30','Last 30 days'],['','Any time']],f.per)}</select><span class="sp"></span><button class="btn" data-act="hist-csv">Download CSV</button></div>
+  <div class="card" style="padding:4px 14px">${list.length?`<div class="list">${list.slice(0,300).map(c=>`<div class="li" style="align-items:flex-start"><span class="ico">${ic(c.action==='delete'?'x':c.action==='insert'?'plus':'history')}</span><div class="t"><b style="font-weight:500">${esc(c.actor_name||'Someone')}</b> ${ACT[c.action]||esc(c.action)} ${esc((SEC[c.section]||c.section).toLowerCase())} <b style="font-weight:500">“${esc(shortV(c.label))}”</b>${c.changes?`<br><small>${esc(chText(c.changes))}</small>`:''}</div><small class="mute" style="white-space:nowrap">${esc(tsFmt(c.at))}</small></div>`).join('')}</div>`:'<div class="empty">No changes match these filters.</div>'}</div><p class="note">Every add, change and delete is recorded automatically. Only admins can see this page.</p>`};
+function demoAudit(){if(LIVE)return;const AUD={services:'services',clients:'clients',invites:'invites',users:'profiles',adminReqs:'admin_requests',projects:'projects',tasks:'tasks',invoices:'invoices',requests:'client_requests',leaves:'leave_requests',timeLogs:'time_logs',leads:'leads',posts:'content_posts'};
+  const now={};for(const k in AUD){now[k]={};for(const o of rows(k))now[k][o.id]=project(k,o)}
+  if(window._dSnap){const nm=session?me().name:'Someone',s=x=>x==null?'':typeof x==='object'?JSON.stringify(x):String(x),lab=o=>o.name||o.title||o.description||o.body||o.note||o.reason||o.id;db.changes=db.changes||[];
+    const add=(sec,action,label,changes)=>db.changes.unshift({id:uid('ch'),at:new Date().toISOString(),actor_name:nm,section:sec,action,label,changes:changes||null});
+    for(const k in AUD){const a=window._dSnap[k]||{},b=now[k];
+      for(const id in b){const n=b[id],o=a[id];if(!o){add(AUD[k],'insert',lab(n));continue}const ch={};for(const c in n)if(JSON.stringify(n[c])!==JSON.stringify(o[c]))ch[c]=[s(o[c]),s(n[c])];if(Object.keys(ch).length)add(AUD[k],'update',lab(n),ch)}
+      for(const id in a)if(!b[id])add(AUD[k],'delete',lab(a[id]))}
+    db.changes=db.changes.slice(0,400)}
+  window._dSnap=now}
+
+/* ---------- role access ---------- */
+VIEWS.roles=()=>{const tab=ui.rtab||'role',a=ra();
+  const sel=(attrs,cur,opts,first)=>`<select class="inp ra" ${attrs} style="max-width:240px">${first||''}${opts.map(m=>`<option value="${m}" ${m===cur?'selected':''}>${optL(m,opts)}</option>`).join('')}</select>`;
+  const roleCard=(r,title,desc)=>`<div class="card"><h3>${title}</h3><p class="mute" style="margin:0 0 8px">${desc}</p><div class="list">${SCREENS[r].map(([s,l,opts])=>`<div class="li"><div class="t">${l}</div>${sel(`data-r="${r}" data-s="${s}" aria-label="${esc(l)}"`,(a[r]&&a[r][s])||DEFMODE(r,s),opts)}</div>`).join('')}</div></div>`;
+  let body;
+  if(tab==='role')body=`<div class="grid g2">${roleCard('employee','Team members','What every team member can see. To change it for one person, use “By person”.')}${roleCard('client','Clients','What every client can see. Clients only ever see their own business.')}</div>`;
+  else{const ppl=emps().filter(u=>u.status==='approved');const pid=ppl.some(u=>u.id===ui.rp)?ui.rp:(ppl[0]||{}).id;ui.rp=pid;
+    body=ppl.length?`<div class="card"><select class="inp" id="rp" style="max-width:280px;margin-bottom:8px" aria-label="Team member">${opt(ppl.map(u=>[u.id,u.name+(u.title?' — '+u.title:'')]),pid)}</select><div class="list">${SCREENS.employee.map(([s,l,opts])=>{const own=a.users&&a.users[pid]&&a.users[pid][s];const def=(a.employee&&a.employee[s])||DEFMODE('employee',s);
+      return `<div class="li"><div class="t">${l}${own?' <span class="badge s-review">Changed for this person</span>':''}</div>${sel(`data-u="${esc(pid)}" data-s="${s}" aria-label="${esc(l)}"`,own||'',opts,`<option value="" ${own?'':'selected'}>Team default: ${optL(def,opts)}</option>`)}</div>`}).join('')}</div></div>`:'<div class="empty">No team members yet.</div>'}
+  return `<div class="tools"><div class="seg" role="tablist" style="min-width:280px"><button role="tab" aria-selected="${tab==='role'}" data-act="rtab" data-v="role">By role</button><button role="tab" aria-selected="${tab==='person'}" data-act="rtab" data-v="person">By person</button></div></div>${body}<p class="note">Admins always see everything. Changes apply straight away, and the database enforces them too, so hiding a screen also hides its data.</p>`};
+
+/* ---------- modals for the new features ---------- */
+function openMX(kind,id){
+  if(kind==='lead'){const l=id?(db.leads||[]).find(x=>x.id===id):{stage:'New',owner:session.uid,next:day(2)};if(!l)return '';
+    return `<h2>${id?'Edit lead':'New lead'}</h2>${field('m-n','Business name',`<input class="inp" id="m-n" required value="${esc(l.name||'')}">`)}<div class="f2">${field('m-co','Contact person',`<input class="inp" id="m-co" value="${esc(l.contact||'')}">`)}${field('m-ph','Phone / WhatsApp',`<input class="inp" id="m-ph" inputmode="tel" value="${esc(l.phone||'')}">`)}${field('m-e','Email',`<input class="inp" type="email" id="m-e" value="${esc(l.email||'')}">`)}${field('m-so','Came from',`<select class="inp" id="m-so"><option value="">—</option>${opt(SOURCES.map(s=>[s,s]),l.source)}</select>`)}${field('m-sv','Interested in',`<select class="inp" id="m-sv"><option value="">—</option>${opt([...new Set([...svcNames(),...(l.service?[l.service]:[])])].map(s=>[s,s]),l.service)}</select>`)}${field('m-va','Expected value (₹ / month)',`<input class="inp" type="number" min="0" id="m-va" value="${esc(l.value||'')}">`)}${field('m-st','Stage',`<select class="inp" id="m-st">${opt(STAGES.map(s=>[s,s]),l.stage)}</select>`)}${field('m-nx','Next follow-up',`<input class="inp" type="date" id="m-nx" value="${esc(l.next||'')}">`)}${field('m-ow','Handled by',`<select class="inp" id="m-ow"><option value="">—</option>${opt(staff().map(u=>[u.id,u.name]),l.owner)}</select>`)}</div>${field('m-no','Notes',`<textarea class="inp" id="m-no" rows="4">${esc(l.notes||'')}</textarea>`)}
+    ${foot(id?'Save':'Add lead',id&&role()==='admin'?`<span class="row" style="gap:8px"><button type="button" class="btn danger" data-act="ask-del" data-k="lead" data-id="${esc(id)}">Delete</button>${!l.clientId&&l.stage!=='Lost'?`<button type="button" class="btn" data-act="lead-client" data-id="${esc(id)}">Won — add as client</button>`:l.clientId?'<span class="badge s-done">Client added</span>':''}</span>`:'')}`}
+  if(kind==='followup'){const l=(db.leads||[]).find(x=>x.id===id);if(!l)return '';
+    return `<h2>Follow-up: ${esc(l.name)}</h2>${field('m-x','What happened?',`<textarea class="inp" id="m-x" rows="3" placeholder="Called, sent the quote, they want a meeting on Monday…" required></textarea>`)}<div class="f2">${field('m-nx','Next follow-up',`<input class="inp" type="date" id="m-nx" value="${day(3)}">`)}${field('m-st','Stage',`<select class="inp" id="m-st">${opt(STAGES.map(s=>[s,s]),l.stage)}</select>`)}</div><p class="note" style="margin:0">Leave the date empty if no more follow-up is needed.</p>${foot('Save follow-up')}`}
+  if(kind==='post'){const p=id?(db.posts||[]).find(x=>x.id===id):{status:'Draft',platform:'Instagram',date:day(3),clientId:ui.pcf||'',assignee:role()==='employee'?session.uid:''};if(!p)return '';
+    if(!canEdit('content'))return `<h2>${esc(p.title)}</h2><p class="mute" style="margin:0">${esc(C(p.clientId).name)} · ${esc(p.platform)} · ${fmtD(p.date)} · <span class="badge ${pCls(p.status)}">${esc(p.status)}</span></p>${p.caption?`<p style="margin:0;white-space:pre-wrap">${esc(p.caption)}</p>`:''}${p.media?`<a class="btn" href="${esc(p.media)}" target="_blank" rel="noopener" style="justify-self:start">${ic('link')}Open link</a>`:''}<div class="row" style="justify-content:flex-end"><button type="button" class="btn pri" data-act="close">Close</button></div>`;
+    const cl=postClients();if(!cl.length)return `<h2>New post</h2><p style="margin:0">You need a client first. ${role()==='admin'?'Add one under Clients.':'Ask the admin to add you to a client project.'}</p><div class="row" style="justify-content:flex-end"><button type="button" class="btn pri" data-act="close">OK</button></div>`;
+    return `<h2>${id?'Edit post':'New post'}</h2>${p.note?`<div class="cm pub"><small>Client’s note</small>${esc(p.note)}</div>`:''}${field('m-t','Title',`<input class="inp" id="m-t" required value="${esc(p.title||'')}" placeholder="Sankranti offer post">`)}<div class="f2">${field('m-c','Client',`<select class="inp" id="m-c">${opt(cl.map(c=>[c.id,c.name]),p.clientId)}</select>`)}${field('m-pl','Platform',`<select class="inp" id="m-pl">${opt(PLATFORMS.map(s=>[s,s]),p.platform)}</select>`)}${field('m-d','Post date',`<input class="inp" type="date" id="m-d" required value="${esc(p.date||'')}">`)}${field('m-a','Assigned to',`<select class="inp" id="m-a"><option value="">—</option>${opt(staff().map(u=>[u.id,u.name]),p.assignee)}</select>`)}${field('m-s','Status',`<select class="inp" id="m-s">${opt(PST.map(s=>[s,s]),p.status)}</select>`)}${field('m-m','Design / video link',`<input class="inp" id="m-m" placeholder="Drive / Canva / Figma link" value="${esc(p.media||'')}">`)}</div>${field('m-cp','Caption',`<textarea class="inp" id="m-cp" rows="4">${esc(p.caption||'')}</textarea>`)}
+    ${foot(id?'Save':'Add post',id?`<span class="row" style="gap:8px">${role()==='admin'?`<button type="button" class="btn danger" data-act="ask-del" data-k="post" data-id="${esc(id)}">Delete</button>`:''}${['Idea','Draft','Changes'].includes(p.status)?`<button type="button" class="btn" data-act="post-send" data-id="${esc(id)}">${ic('send')}Send to client</button>`:''}</span>`:'')}`}
+  return null}
+function submitMX(kind,id){
+  if(kind==='lead'){const d={name:v('m-n'),contact:v('m-co'),phone:v('m-ph'),email:v('m-e'),source:v('m-so'),service:v('m-sv'),value:Number(v('m-va'))||0,stage:v('m-st'),next:v('m-nx')||null,owner:v('m-ow')||null,notes:v('m-no')};
+    if(!d.name){toast('Add the business name');return false}
+    if(id)Object.assign(db.leads.find(x=>x.id===id),d);else{db.leads.push({id:uid('ld'),clientId:null,...d});log(`New lead: ${d.name}`)}toast(id?'Lead saved':'Lead added');return true}
+  if(kind==='followup'){const l=db.leads.find(x=>x.id===id),x=v('m-x');if(!x){toast('Write what happened');return false}
+    l.notes=`${fmtD(today())}: ${x}`+(l.notes?'\n'+l.notes:'');l.next=v('m-nx')||null;l.stage=v('m-st');toast('Follow-up saved');return true}
+  if(kind==='post'){const d={title:v('m-t'),clientId:v('m-c'),platform:v('m-pl'),date:v('m-d')||today(),assignee:v('m-a')||null,status:v('m-s'),media:v('m-m'),caption:v('m-cp')};
+    if(!d.title){toast('Add a title');return false}if(d.media&&!/^https?:\/\//.test(d.media)){toast('Paste a full link starting with https://');return false}
+    if(id)Object.assign(db.posts.find(x=>x.id===id),d);else{db.posts.push({id:uid('po'),note:'',...d});log(`New post “${d.title}” for ${C(d.clientId).name}`)}toast(id?'Post saved':'Post added');return true}
+  return null}
+
+/* ---------- events for the new features ---------- */
+function clickX(a,el,id){
+  switch(a){
+  case 'chat':ui.chat=id||null;if(ui.chat)markSeen(ui.chat);render();setTimeout(()=>$('#msg-in')?.focus(),0);return true;
+  case 'send-msg':sendMsg();return true;
+  case 'del-msg':delRow('messages','messages',id);return true;
+  case 'tm':{let [y,m]=(ui.tm||today().slice(0,7)).split('-').map(Number);m+=+el.dataset.v;if(m<1){m=12;y--}if(m>12){m=1;y++}ui.tm=y+'-'+pad(m);render();return true}
+  case 'tl-add':addTime();return true;
+  case 'tmr-start':{if(!v('tl-c')){toast('Choose a client');return true}setTmr({clientId:v('tl-c'),projectId:v('tl-p')||null,note:v('tl-n'),start:Date.now()});render();toast('Timer started. You can leave this page — it keeps running.');return true}
+  case 'tmr-stop':stopTimer();return true;
+  case 'tmr-cancel':setTmr(null);render();toast('Timer discarded');return true;
+  case 'del-time':delRow('timeLogs','time_logs',id);toast('Time entry deleted');return true;
+  case 'ltab':ui.ltab=el.dataset.v;render();return true;
+  case 'new-lead':openM('lead');return true;case 'edit-lead':openM('lead',id);return true;case 'fu':openM('followup',id);return true;
+  case 'lead-client':leadToClient(id);return true;
+  case 'new-post':openM('post');return true;case 'edit-post':openM('post',id);return true;
+  case 'post-send':{const p=(db.posts||[]).find(x=>x.id===id);if(!p)return true;p.status='Client review';log(`Post “${p.title}” sent to ${C(p.clientId).name} for approval`);ui.modal=null;save();render();toast('Sent to the client for approval');return true}
+  case 'p-approve':case 'p-changes':{const p=(db.posts||[]).find(x=>x.id===id);if(!p)return true;const n=v('pn-'+id);if(a==='p-changes'&&!n){toast('Tell the team what to change');return true}
+    p.status=a==='p-approve'?'Approved':'Changes';p.note=n;log(`${me().name} ${a==='p-approve'?'approved':'asked for changes on'} post “${p.title}”`);save();render();toast(a==='p-approve'?'Post approved — thank you!':'Sent back to the team with your notes');return true}
+  case 'pc':{const d=+el.dataset.v;if(!d)ui.pc=null;else{let m=ui.pc.m+d,y=ui.pc.y;if(m<0){m=11;y--}if(m>11){m=0;y++}ui.pc={y,m}}render();return true}
+  case 'pview':ui.pview=el.dataset.v;render();return true;
+  case 'check-in':{if(todayAtt())return true;db.attendance.push({id:uid('at'),userId:session.uid,date:today(),inAt:new Date().toISOString(),outAt:null,report:''});save();render();toast('Checked in. Have a good day!');return true}
+  case 'check-out':{const t=todayAtt();if(!t)return true;const r=v('eod');if(!r){toast('Write a short report of your day first');return true}t.report=r;t.outAt=new Date().toISOString();save();render();toast('Day ended and report sent');return true}
+  case 'ad-today':ui.ad=today();render();return true;
+  case 'of-save':{const s=v('of-s'),e2=v('of-e');if(!s||!e2){toast('Set both times');return true}saveSetting('office',{start:s,end:e2});toast('Office hours saved');return true}
+  case 'rtab':ui.rtab=el.dataset.v;render();return true;
+  case 'hist-csv':histCsv();return true}
+  return false}
+document.addEventListener('change',e=>{const el=e.target,id=el.id;
+  if(id==='tl-c'){ui.tlc=el.value;const p=$('#tl-p');if(p)p.innerHTML='<option value="">No project</option>'+opt(timeProjects(el.value).map(p=>[p.id,p.name]))}
+  if(id==='pc-f'){ui.pcf=el.value;render()}
+  if(id==='ad'){ui.ad=el.value||today();render()}
+  if(id==='rp'){ui.rp=el.value;render()}
+  if(el.classList.contains('hf')){ui.hf[id.slice(3)]=el.value;render()}
+  if(el.classList.contains('ra')){const a=JSON.parse(JSON.stringify(ra())),s=el.dataset.s;
+    if(el.dataset.u){a.users=a.users||{};const u=a.users[el.dataset.u]=a.users[el.dataset.u]||{};if(el.value)u[s]=el.value;else delete u[s]}else{const r=el.dataset.r;a[r]=a[r]||{};a[r][s]=el.value}
+    saveSetting('role_access',a);toast('Access updated')}});
+document.addEventListener('keydown',e=>{if(e.target.id==='msg-in'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg()}});
+setInterval(()=>{const t=$('#tmr');if(!t)return;const s=Math.max(0,Math.floor((Date.now()-Number(t.dataset.start))/1000));t.textContent=`${Math.floor(s/3600)}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`},1000);
+
 /* ---------- Supabase live mode ---------- */
 function completeView(){const A=ui.auth,f=A.f||{},u=U(A.wait),cl=f.as==='client',needE=u.via==='Mobile';
   const err=A.err?`<p class="aerr" role="alert">${esc(A.err)}</p>`:'';
@@ -727,14 +1033,19 @@ const SPECS=[
   {k:'invoices',t:'invoices',f:[['id'],['clientId','client_id'],['desc','description'],['amount'],['issued'],['due'],['status']]},
   {k:'requests',t:'client_requests',f:[['id'],['clientId','client_id'],['text','body'],['status']]},
   {k:'leaves',t:'leave_requests',f:[['id'],['userId','user_id'],['from','from_date'],['to','to_date'],['reason'],['status']]},
-  {k:'activity',t:'activity',f:[['id'],['text','body']]}];
+  {k:'activity',t:'activity',f:[['id'],['text','body']]},
+  {k:'timeLogs',t:'time_logs',f:[['id'],['userId','user_id'],['clientId','client_id'],['projectId','project_id'],['date','work_date'],['minutes'],['note']]},
+  {k:'leads',t:'leads',f:[['id'],['name'],['contact'],['phone'],['email'],['source'],['service'],['value'],['stage'],['next','next_follow'],['notes'],['owner'],['clientId','client_id']]},
+  {k:'messages',t:'messages',f:[['id'],['projectId','project_id'],['by','author'],['text','body'],['internal']]},
+  {k:'posts',t:'content_posts',f:[['id'],['clientId','client_id'],['title'],['caption'],['platform'],['date','post_date'],['status'],['assignee'],['media','media_url'],['note','client_note']]},
+  {k:'attendance',t:'attendance',f:[['id'],['userId','user_id'],['date','work_date'],['inAt','check_in'],['outAt','check_out'],['report']]}];
 const colOf=x=>x[1]||x[0];
-const NULLS=new Set(['start','due','done_at','issued','from_date','to_date','client_id','assignee','want','project_id']);
+const NULLS=new Set(['start','due','done_at','issued','from_date','to_date','client_id','assignee','want','project_id','next_follow','owner','check_out','check_in']);
 const ARRS=new Set(['services','team','files']);
 const tsFmt=x=>x?new Date(x).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
 function fromRow(k,r){const sp=SPECS.find(x=>x.k===k),o={};
   for(const x of sp.f){const c=colOf(x),val=r[c];o[x[0]]=val==null?(ARRS.has(c)?[]:NULLS.has(c)?null:''):val}
-  if('amount' in o)o.amount=Number(o.amount);if('retainer' in o)o.retainer=Number(o.retainer);
+  if('amount' in o)o.amount=Number(o.amount);if('value' in o)o.value=Number(o.value);if('minutes' in o)o.minutes=Number(o.minutes);if('retainer' in o)o.retainer=Number(o.retainer);
   if(r.created_at){o.at=tsFmt(r.created_at);o._c=r.created_at}if(r.req_at)o.reqAt=tsFmt(r.req_at);if('used_at' in r)o.usedAt=r.used_at;if('owner' in r)o.owner=!!r.owner;if('via' in r)o.via=r.via;return o}
 function project(k,o){const sp=SPECS.find(x=>x.k===k),out={};for(const x of sp.f){const c=colOf(x);let val=o[x[0]];if(val===undefined)val=ARRS.has(c)?[]:null;if(val===''&&NULLS.has(c))val=null;out[c]=val}return out}
 function rows(k){if(k==='comments'){const out=[];for(const t of db.tasks)for(const c of t.comments||[]){if(!c.id)c.id=uid('k');c.taskId=t.id;out.push(c)}return out}
@@ -742,11 +1053,14 @@ function rows(k){if(k==='comments'){const out=[];for(const t of db.tasks)for(con
 let snap={};
 function takeSnap(){snap={};for(const sp of SPECS){snap[sp.k]={};for(const o of rows(sp.k))snap[sp.k][o.id]=JSON.stringify(project(sp.k,o))}}
 async function loadAll(){
-  const res=await Promise.all(SPECS.map(sp=>{let q=sb.from(sp.t).select('*');if(sp.k==='activity')q=q.order('created_at',{ascending:false}).limit(40);return q}));
+  const res=await Promise.all(SPECS.map(sp=>{let q=sb.from(sp.t).select('*');if(sp.k==='activity')q=q.order('created_at',{ascending:false}).limit(40);if(sp.k==='messages')q=q.order('created_at',{ascending:false}).limit(1000);if(sp.k==='timeLogs'||sp.k==='attendance')q=q.gte('work_date',day(-400));return q}));
   const out=emptyDb();let coms=[];
   res.forEach((r,i)=>{const sp=SPECS[i];if(r.error){console.warn(sp.t,r.error.message);return}const list=(r.data||[]).map(x=>fromRow(sp.k,x));if(sp.k==='comments')coms=list;else out[sp.k]=list});
   for(const t of out.tasks)t.comments=coms.filter(c=>c.taskId===t.id).sort((a,b)=>String(a._c).localeCompare(String(b._c)));
   out.requests.sort((a,b)=>String(b._c).localeCompare(String(a._c)));
+  out.messages.sort((a,b)=>String(a._c).localeCompare(String(b._c)));
+  const st=await sb.from('app_settings').select('key,value');out.settings={};(st.data||[]).forEach(x=>out.settings[x.key]=x.value);
+  const meU=out.users.find(u=>session&&u.id===session.uid);if(meU&&meU.role==='admin'){const ch=await sb.from('change_log').select('*').order('at',{ascending:false}).limit(500);out.changes=ch.data||[]}
   db=out;takeSnap()}
 let chain=Promise.resolve();
 function liveSave(){chain=chain.then(pushChanges).catch(e=>toast('Could not save: '+e.message));return chain}
@@ -761,7 +1075,8 @@ async function pushChanges(){if(!session)return;
 let rt=null,rtT=null,curAuth=null;
 function subscribe(){if(rt)return;rt=sb.channel('prism-live').on('postgres_changes',{event:'*',schema:'public'},()=>{clearTimeout(rtT);rtT=setTimeout(refresh,700)}).subscribe()}
 async function refresh(){await chain;if(!session){if(ui.auth.wait&&curAuth)handleSession(curAuth);return}
-  await loadAll();const busy=ui.modal||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'');if(!busy)render()}
+  await loadAll();const ae=document.activeElement,busy=ui.modal||/INPUT|TEXTAREA|SELECT/.test(ae?.tagName||'');if(!busy)render();
+  else if(!ui.modal&&ae&&ae.id==='msg-in'){const val=ae.value,pos=ae.selectionStart;render();const n=$('#msg-in');if(n){n.value=val;n.focus();n.setSelectionRange(pos,pos)}}}
 async function handleSession(s){curAuth=s;
   if(!s){session=null;db=emptyDb();snap={};if(rt){sb.removeChannel(rt);rt=null}ui.auth=A0();render();return}
   const {data:p,error}=await sb.from('profiles').select('*').eq('id',s.user.id).maybeSingle();
@@ -801,6 +1116,7 @@ async function boot(){$('#root').innerHTML='<div style="padding:40px;font-family
     sb.auth.onAuthStateChange((ev,s)=>{if(ev==='TOKEN_REFRESHED')return;setTimeout(()=>handleSession(s),0)});
     if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   }catch(e){$('#root').innerHTML=`<div style="padding:40px">${esc(e.message)}</div>`}}
+if(!LIVE)demoAudit();
 if(LIVE)boot();else $('#root').innerHTML='<div style="padding:48px 24px;max-width:560px;font-family:Montserrat,Inter,sans-serif"><h1 style="font-size:26px">Prism Media</h1><p>This app is not connected to its database yet. Add the Supabase project URL and public key in <code>PRISM_CONFIG</code> at the top of index.html.</p></div>';
 }
 </script>
