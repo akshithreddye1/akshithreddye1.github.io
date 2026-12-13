@@ -225,10 +225,11 @@ const stamp=()=>new Date().toLocaleString('en-IN',{day:'numeric',month:'short',h
 const ST={todo:'To do',doing:'In progress',review:'Internal review',client:'Client review',done:'Done'};
 const ORDER=['todo','doing','review','client','done'];
 const SERVICES=['Social Media Management','Video Production','Graphic Design','Branding','Digital Marketing','Website Development','Performance Marketing'];
-const SHORT={'Social Media Management':'Social media','Video Production':'Video','Graphic Design':'Design','Branding':'Branding','Digital Marketing':'Digital','Website Development':'Website','Performance Marketing':'Performance'};
+const DEFAULT_SERVICES=()=>[['svc-smm','Social Media Management'],['svc-video','Video Production'],['svc-design','Graphic Design'],['svc-brand','Branding'],['svc-digital','Digital Marketing'],['svc-web','Website Development'],['svc-perf','Performance Marketing'],['svc-gbp','Google Business Profile Management'],['svc-seo','SEO'],['svc-gads','Google Ads'],['svc-photo','Photography'],['svc-content','Content Writing'],['svc-influencer','Influencer Marketing'],['svc-email','Email & WhatsApp Marketing'],['svc-pack','Packaging Design'],['svc-app','App Development']].map(([id,name],i)=>({id,name,sort:i}));
+const SHORT={'Google Business Profile Management':'Google Business','Email & WhatsApp Marketing':'Email & WhatsApp','Influencer Marketing':'Influencers','Social Media Management':'Social media','Video Production':'Video','Graphic Design':'Design','Branding':'Branding','Digital Marketing':'Digital','Website Development':'Website','Performance Marketing':'Performance'};
 const COLORS=['#9a5a2b','#3b6e8f','#5f7a4f','#8a4f6b','#a8842f','#5c5852','#2f6f6a'];
 
-const P={grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',brief:'M3 7h18v13H3zM8 7V4h8v3M3 12h18',folder:'M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',board:'M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v13h-4z',check:'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9',cal:'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4',money:'M2 6h20v12H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 9v.01M18 15v.01',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',bell:'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0',plus:'M12 5v14M5 12h14',x:'M6 6l12 12M18 6L6 18',menu:'M3 6h18M3 12h18M3 18h18',inbox:'M22 12h-6l-2 3h-4l-2-3H2M5 5h14l3 7v7H2v-7z',link:'M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1',out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3',leave:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2',user:'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',send:'M22 2L11 13M22 2l-7 20-4-9-9-4z',mail:'M3 5h18v14H3zM3 6l9 7 9-7',phone:'M7 2h10v20H7zM11 18h2'};
+const P={grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',brief:'M3 7h18v13H3zM8 7V4h8v3M3 12h18',folder:'M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',board:'M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v13h-4z',check:'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9',cal:'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4',money:'M2 6h20v12H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 9v.01M18 15v.01',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',bell:'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0',plus:'M12 5v14M5 12h14',x:'M6 6l12 12M18 6L6 18',menu:'M3 6h18M3 12h18M3 18h18',tag:'M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01',inbox:'M22 12h-6l-2 3h-4l-2-3H2M5 5h14l3 7v7H2v-7z',link:'M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1',out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3',leave:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2',user:'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',send:'M22 2L11 13M22 2l-7 20-4-9-9-4z',mail:'M3 5h18v14H3zM3 6l9 7 9-7',phone:'M7 2h10v20H7zM11 18h2'};
 const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 const SPEC=['#ff4d5e','#ff9f1c','#ffd23f','#2ec4b6','#3d5afe','#8f5cff'];
 const logo=(big)=>`<svg class="${big?'big':'lg'}" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4ece0"/><stop offset="1" stop-color="#d8c8b0"/></linearGradient><linearGradient id="lg2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c47f4b"/><stop offset=".55" stop-color="#e2b88e"/><stop offset="1" stop-color="#efdcc3"/></linearGradient><linearGradient id="lg3" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#b9b0a4"/><stop offset="1" stop-color="#7f776d"/></linearGradient><linearGradient id="lg4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9c5629"/><stop offset="1" stop-color="#d48d57"/></linearGradient></defs><path d="M31 6L94 48L43 38Z" fill="url(#lg1)"/><path d="M31 6L43 38L43 50L6 92Z" fill="url(#lg2)"/><path d="M43 50L43 92L6 92Z" fill="url(#lg3)"/><path d="M43 62L94 48L43 73Z" fill="url(#lg4)"/></svg>`;
@@ -289,7 +290,7 @@ function seed(){
     {id:'PM-0030',clientId:'c2',desc:'Website — 50% advance',amount:120000,issued:day(-4),due:day(5),status:'Pending'},
     {id:'PM-0031',clientId:'c3',desc:'Monthly retainer',amount:30000,issued:day(-20),due:day(-6),status:'Pending'},
     {id:'PM-0032',clientId:'c4',desc:'Monthly retainer',amount:55000,issued:day(-2),due:day(12),status:'Pending'}];
-  return {version:2,users,clients,projects,tasks,invoices,
+  return {version:2,services:DEFAULT_SERVICES(),users,clients,projects,tasks,invoices,
     requests:[{id:'r1',clientId:'c1',text:'Need 3 Sankranti offer creatives + one reel for the thali combo. Can we post by the 12th?',at:'Today, 10:12 am',status:'New'}],
     leaves:[{id:'l1',userId:'e1',from:day(8),to:day(9),reason:'Family function',status:'Pending'}],
     activity:[{at:'Today, 11:40 am',text:'Sneha Kulkarni submitted “Brand voice and tagline options” for review'},{at:'Today, 10:12 am',text:'Spice Route Kitchen sent a new request'},{at:'Yesterday',text:'Admin sent “Chef\'s special reel” to the client'},{at:'Yesterday',text:'Invoice PM-0029 marked paid'}]};
@@ -297,7 +298,7 @@ function seed(){
 
 const KEY='prism-media-v1';
 const CFG=window.PRISM_CONFIG||{};const LIVE=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);
-const emptyDb=()=>({version:2,users:[],clients:[],projects:[],tasks:[],invoices:[],requests:[],leaves:[],activity:[]});
+const emptyDb=()=>({version:2,services:[],users:[],clients:[],projects:[],tasks:[],invoices:[],requests:[],leaves:[],activity:[]});
 let db,session,sb=null;
 if(LIVE){db=emptyDb()}else{
 try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
@@ -305,6 +306,7 @@ if(!db)db=seed();
 if(db.version!==2){const s0=seed();for(const u of db.users){const m=s0.users.find(x=>x.id===u.id);if(!u.email)u.email=m?m.email:(db.clients.find(c=>c.id===u.clientId)||{}).email||'';if(!u.phone)u.phone=m?m.phone:'';if(!u.status)u.status='approved'}if(!db.users.some(u=>u.id==='n1'))db.users.push(s0.users.find(u=>u.id==='n1'));db.version=2}
 try{session=JSON.parse(localStorage.getItem(KEY+'-s')||'null')}catch(e){}
 }
+if(!LIVE&&!db.services)db.services=DEFAULT_SERVICES();
 const save=()=>{if(LIVE)return liveSave();try{localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem(KEY+'-s',JSON.stringify(session))}catch(e){}};
 const A0=()=>({mode:'in',method:'google',step:'enter',email:'',phone:'',code:'',err:'',wait:null,f:null});
 const ui={auth:A0(),view:null,proj:'',who:'',q:'',cq:'',cal:null,task:null,modal:null,menu:false,bell:false,pick:'admin'};
@@ -335,10 +337,10 @@ const prog=p=>{const ts=db.tasks.filter(t=>t.projectId===p.id);return ts.length?
 const invStatus=i=>i.status==='Paid'?'Paid':diff(i.due)<0?'Overdue':'Pending';
 
 const NAV={
-  admin:[['dashboard','Dashboard','grid'],['clients','Clients','brief'],['projects','Projects','folder'],['tasks','Tasks','board'],['approvals','Approvals','check'],['calendar','Calendar','cal'],['team','Team','users'],['access','Access','user'],['finance','Finance','money'],['reports','Reports','chart']],
+  admin:[['dashboard','Dashboard','grid'],['clients','Clients','brief'],['services','Services','tag'],['projects','Projects','folder'],['tasks','Tasks','board'],['approvals','Approvals','check'],['calendar','Calendar','cal'],['team','Team','users'],['access','Access','user'],['finance','Finance','money'],['reports','Reports','chart']],
   employee:[['home','My work','grid'],['tasks','My tasks','board'],['projects','Projects','folder'],['calendar','Calendar','cal'],['leave','Leave','leave']],
   client:[['overview','Overview','grid'],['reviews','Reviews','check'],['requests','Requests','inbox'],['invoices','Invoices','money']]};
-const TITLES={access:'Access requests',dashboard:'Dashboard',clients:'Clients',projects:'Projects',tasks:'Tasks',approvals:'Approvals',calendar:'Calendar',team:'Team',finance:'Finance',reports:'Reports',home:'My work',leave:'Leave',overview:'Overview',reviews:'Reviews',requests:'Requests',invoices:'Invoices'};
+const TITLES={services:'Services',access:'Access requests',dashboard:'Dashboard',clients:'Clients',projects:'Projects',tasks:'Tasks',approvals:'Approvals',calendar:'Calendar',team:'Team',finance:'Finance',reports:'Reports',home:'My work',leave:'Leave',overview:'Overview',reviews:'Reviews',requests:'Requests',invoices:'Invoices'};
 
 function alerts(){const r=role(),a=[];
   if(r==='admin'){
@@ -528,6 +530,27 @@ VIEWS.reports=()=>{const done=db.tasks.filter(t=>t.status==='done');const byC=db
   <div class="grid g2"><div class="card" style="padding:18px 10px"><h3 style="padding:0 8px">Team performance</h3><table class="stack"><thead><tr><th>Member</th><th class="num">Open</th><th class="num">Completed</th><th class="num">On time</th><th class="num">Overdue</th></tr></thead><tbody>${emps().map(e=>{const s=stats(e);return `<tr><td><div class="row">${av(e.id)}${esc(e.name)}</div></td><td class="num">${s.open}</td><td class="num">${s.done}</td><td class="num">${s.rate==null?'—':s.rate+'%'}</td><td class="num" style="${s.over?'color:var(--bad);font-weight:600':''}">${s.over}</td></tr>`}).join('')}</tbody></table></div>
   <div class="card"><h3>Revenue by client <small class="mute">paid, all time</small></h3><div class="list">${byC.map(x=>`<div class="li"><div class="t"><div class="row sb"><span>${esc(x.c.name)}</span><b>${inr(x.v)}</b></div><div class="bar" style="margin-top:6px"><i style="width:${x.v/mx*100}%"></i></div></div></div>`).join('')}</div><p class="note">${done.length} tasks completed across ${db.projects.length} projects.</p></div></div>`};
 
+
+/* ---------- services (admin can manage) ---------- */
+const svcList=()=>(db.services&&db.services.length?[...db.services]:DEFAULT_SERVICES()).sort((a,b)=>(a.sort||0)-(b.sort||0));
+const svcNames=()=>svcList().map(s=>s.name);
+const svcUses=n=>{const c=db.clients.filter(x=>(x.services||[]).includes(n)).length,p=db.projects.filter(x=>x.service===n).length;return c||p?[c?`${c} client${c===1?'':'s'}`:'',p?`${p} project${p===1?'':'s'}`:''].filter(Boolean).join(' · '):'Not used yet'};
+function addService(){const n=v('svc-new').replace(/\s+/g,' ');if(!n){toast('Type a service name first');return}
+  if(svcNames().some(x=>x.toLowerCase()===n.toLowerCase())){toast('That service is already in the list');return}
+  if(!db.services||!db.services.length)db.services=DEFAULT_SERVICES();
+  db.services.push({id:uid('s'),name:n,sort:Math.max(0,...db.services.map(s=>s.sort||0))+1});log(`Admin added service “${n}”`);save();render();toast(`Added “${n}”`);setTimeout(()=>$('#svc-new')?.focus(),0)}
+function renameService(id){const s=db.services.find(x=>x.id===id);if(!s)return;const n=v('svc-'+id).replace(/\s+/g,' ');
+  if(!n){toast('A service needs a name');return}if(n===s.name){toast('No change');return}
+  if(db.services.some(x=>x.id!==id&&x.name.toLowerCase()===n.toLowerCase())){toast('Another service already has that name');return}
+  const old=s.name;s.name=n;
+  db.clients.forEach(c=>{if((c.services||[]).includes(old))c.services=c.services.map(x=>x===old?n:x)});
+  db.projects.forEach(p=>{if(p.service===old)p.service=n});
+  log(`Admin renamed service “${old}” to “${n}”`);save();render();toast('Service renamed')}
+VIEWS.services=()=>{const list=svcList();
+  return `<div class="card" style="max-width:760px"><h3>Services you offer <span class="mute">${list.length}</span></h3>
+  <p class="mute" style="margin:0 0 14px">These are the choices when you add a client or create a project. Renaming a service updates the clients and projects that use it; removing one leaves them as they are.</p>
+  <form id="svc-add" class="row" style="margin-bottom:8px"><input class="inp" id="svc-new" placeholder="Add a service, e.g. Drone shoots" maxlength="60" aria-label="New service name"><button class="btn pri" type="submit">${ic('plus')}Add</button></form>
+  <div class="list">${list.map(s=>`<div class="li" style="flex-wrap:wrap"><input class="inp" style="flex:1 1 220px" id="svc-${esc(s.id)}" value="${esc(s.name)}" maxlength="60" aria-label="Service name"><small class="mute" style="white-space:nowrap;min-width:120px">${esc(svcUses(s.name))}</small><span class="row" style="gap:6px"><button class="btn sm" data-act="svc-save" data-id="${esc(s.id)}">Save</button><button class="btn sm danger" data-act="ask-del" data-k="service" data-id="${esc(s.id)}">Remove</button></span></div>`).join('')}</div></div>`};
 /* ---------- employee views ---------- */
 VIEWS.home=()=>{const ts=myTasks(),open=ts.filter(t=>t.status!=='done');const urgent=open.filter(t=>['todo','doing'].includes(t.status)).sort((a,b)=>a.due.localeCompare(b.due));
   return `<div class="kpis"><div class="kpi hl"><small>My open tasks</small><b>${open.length}</b><span>${open.filter(t=>diff(t.due)<0).length} overdue</span></div><div class="kpi"><small>Due this week</small><b>${open.filter(t=>diff(t.due)<=7).length}</b><span>across ${myProjects().length} projects</span></div><div class="kpi"><small>In review</small><b>${ts.filter(t=>t.status==='review'||t.status==='client').length}</b><span>with admin or client</span></div><div class="kpi"><small>Completed</small><b>${ts.filter(t=>t.status==='done').length}</b><span>all time</span></div></div>
@@ -586,11 +609,11 @@ function openM(kind,id){let h='';
     <div class="f2">${field('m-p','Project',`<select class="inp" id="m-p">${opt((cps.length?cps:db.projects).map(p=>[p.id,p.name+' · '+C(p.clientId).name]),ui.proj)}</select>`)}${field('m-a','Assign to',`<select class="inp" id="m-a">${opt(emps().map(e=>[e.id,e.name+' — '+e.title]))}</select>`)}
     ${field('m-d','Due date',`<input class="inp" type="date" id="m-d" required value="${day(3)}">`)}${field('m-r','Priority',`<select class="inp" id="m-r">${opt([['med','Normal'],['high','High']])}</select>`)}</div>
     ${field('m-x','Brief',`<textarea class="inp" id="m-x" rows="3">${q?esc(q.text):''}</textarea>`)}${foot('Create & assign')}`}
-  if(kind==='project')h=`<h2>New project</h2>${field('m-n','Project name',`<input class="inp" id="m-n" required>`)}<div class="f2">${field('m-c','Client',`<select class="inp" id="m-c">${opt(db.clients.map(c=>[c.id,c.name]))}</select>`)}${field('m-s','Service',`<select class="inp" id="m-s">${opt(SERVICES.map(s=>[s,s]))}</select>`)}${field('m-st','Start',`<input class="inp" type="date" id="m-st" value="${today()}">`)}${field('m-d','Deadline',`<input class="inp" type="date" id="m-d" required value="${day(30)}">`)}</div>
+  if(kind==='project')h=`<h2>New project</h2>${field('m-n','Project name',`<input class="inp" id="m-n" required>`)}<div class="f2">${field('m-c','Client',`<select class="inp" id="m-c">${opt(db.clients.map(c=>[c.id,c.name]))}</select>`)}${field('m-s','Service',`<select class="inp" id="m-s">${opt(svcNames().map(s=>[s,s]))}</select>`)}${field('m-st','Start',`<input class="inp" type="date" id="m-st" value="${today()}">`)}${field('m-d','Deadline',`<input class="inp" type="date" id="m-d" required value="${day(30)}">`)}</div>
     <div class="fld"><label>Team</label><div class="chips">${emps().map(e=>`<label><input type="checkbox" name="team" value="${e.id}">${esc(e.name)}</label>`).join('')}</div></div>${foot('Create project')}`;
   if(kind==='client'){const c=id?C(id):{services:[],status:'Active'};
     h=`<h2>${id?'Edit client':'Add client'}</h2>${field('m-n','Business name',`<input class="inp" id="m-n" required value="${esc(c.name||'')}">`)}<div class="f2">${field('m-i','Industry',`<input class="inp" id="m-i" value="${esc(c.industry||'')}" placeholder="Restaurant, real estate…">`)}${field('m-co','Contact person',`<input class="inp" id="m-co" value="${esc(c.contact||'')}">`)}${field('m-ph','Phone / WhatsApp',`<input class="inp" id="m-ph" value="${esc(c.phone||'')}">`)}${field('m-e','Email',`<input class="inp" type="email" id="m-e" value="${esc(c.email||'')}">`)}${field('m-rt','Monthly retainer (₹)',`<input class="inp" type="number" min="0" id="m-rt" value="${esc(c.retainer||'')}">`)}${field('m-ss','Status',`<select class="inp" id="m-ss">${opt([['Active','Active'],['Paused','Paused'],['Ended','Ended']],c.status)}</select>`)}</div>
-    <div class="fld"><label>Services</label><div class="chips">${SERVICES.map(s=>`<label><input type="checkbox" name="svc" value="${esc(s)}" ${c.services.includes(s)?'checked':''}>${esc(s)}</label>`).join('')}</div></div>${foot(id?'Save changes':'Add client',id?`<button type="button" class="btn danger" data-act="ask-del" data-k="client" data-id="${esc(id)}">Delete client</button>`:'')}`}
+    <div class="fld"><label>Services</label><div class="chips">${[...new Set([...svcNames(),...c.services])].map(s=>`<label><input type="checkbox" name="svc" value="${esc(s)}" ${c.services.includes(s)?'checked':''}>${esc(s)}</label>`).join('')}</div></div>${foot(id?'Save changes':'Add client',id?`<button type="button" class="btn danger" data-act="ask-del" data-k="client" data-id="${esc(id)}">Delete client</button>`:'')}`}
   if(kind==='invoice')h=`<h2>New invoice</h2><div class="f2">${field('m-c','Client',`<select class="inp" id="m-c">${opt(db.clients.map(c=>[c.id,c.name]))}</select>`)}${field('m-am','Amount (₹)',`<input class="inp" type="number" min="1" id="m-am" required>`)}${field('m-d','Due date',`<input class="inp" type="date" id="m-d" value="${day(10)}">`)}</div>${field('m-ds','Description',`<input class="inp" id="m-ds" value="Monthly retainer">`)}${foot('Create invoice')}`;
   if(kind==='member')h=`<h2>Add team member</h2><div class="f2">${field('m-n','Full name',`<input class="inp" id="m-n" required>`)}${field('m-ti','Role',`<input class="inp" id="m-ti" placeholder="Video editor" required>`)}</div>${foot('Add member')}`;
   if(kind==='leave')h=`<h2>Request leave</h2><div class="f2">${field('m-f','From',`<input class="inp" type="date" id="m-f" required value="${day(7)}">`)}${field('m-to','To',`<input class="inp" type="date" id="m-to" required value="${day(7)}">`)}</div>${field('m-rs','Reason',`<input class="inp" id="m-rs" required>`)}${foot('Send request')}`;
@@ -602,6 +625,7 @@ const v=id=>($('#'+id)?.value||'').trim();
 function delInfo(k,id){
   if(k==='client'){const c=C(id),pids=db.projects.filter(p=>p.clientId===id).map(p=>p.id),nt=db.tasks.filter(t=>pids.includes(t.projectId)).length,ni=db.invoices.filter(i=>i.clientId===id).length;
     return {name:c.name,what:`This also deletes its ${pids.length} project${pids.length===1?'':'s'}, ${nt} task${nt===1?'':'s'}, ${ni} invoice${ni===1?'':'s'} and any requests. People linked to this client lose access to its work.`}}
+  if(k==='service'){const s=(db.services||[]).find(x=>x.id===id)||{};return {name:s.name,what:'Clients and projects that already use it keep it; it just stops appearing as a choice.'}}
   if(k==='project'){const p=Pj(id),nt=db.tasks.filter(t=>t.projectId===id).length;return {name:p.name,what:`This also deletes its ${nt} task${nt===1?'':'s'} and their comments.`}}
   const t=db.tasks.find(x=>x.id===id)||{};return {name:t.title,what:'Its comments are deleted too.'}}
 function doDelete(k,id){
@@ -611,6 +635,7 @@ function doDelete(k,id){
     db.invoices=db.invoices.filter(i=>i.clientId!==id);db.requests=db.requests.filter(q=>q.clientId!==id);db.clients=db.clients.filter(c=>c.id!==id);
     if(LIVE){db.users.forEach(u=>{if(u.clientId===id)u.clientId=null})}else{db.users=db.users.filter(u=>!(u.role==='client'&&u.clientId===id))}
     table='clients'}
+  else if(k==='service'){name=((db.services||[]).find(x=>x.id===id)||{}).name;db.services=db.services.filter(x=>x.id!==id);table='services'}
   else if(k==='project'){name=Pj(id).name;db.tasks=db.tasks.filter(t=>t.projectId!==id);db.projects=db.projects.filter(p=>p.id!==id);if(ui.proj===id)ui.proj='';table='projects'}
   else{name=(db.tasks.find(x=>x.id===id)||{}).title;db.tasks=db.tasks.filter(t=>t.id!==id);table='tasks'}
   if(ui.task&&!db.tasks.some(t=>t.id===ui.task))ui.task=null;
@@ -670,6 +695,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'add-file':{const u=v('fu');if(!/^https?:\/\//.test(u)){toast('Paste a full link starting with https://');break}t.files.push({name:v('fn')||'Link',url:u});save();render();break}
   case 'comment':{const x=v('cmt');if(!x)break;t.comments.push({id:uid('k'),by:session.uid,text:x,at:stamp(),pub:role()==='client'||!!$('#pub')?.checked});save();render();break}
   case 'dl':openFile(t.files[+el.dataset.i]);break;
+  case 'svc-save':renameService(id);break;
   case 'ask-del':if(role()!=='admin')break;openM('del-'+el.dataset.k,id);break;
   case 'copy-link':navigator.clipboard.writeText(v('inv')).then(()=>toast('Link copied'),()=>toast('Select the link and copy it'));break;
   case 'paid':{const i=db.invoices.find(x=>x.id===id);i.status='Paid';log(`Invoice ${i.id} marked paid`);save();render();toast(`${i.id} marked paid`);break}
@@ -677,7 +703,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'send-req':{const x=v('rq');if(!x){toast('Write your request first');break}db.requests.unshift({id:uid('r'),clientId:me().clientId,text:x,at:stamp(),status:'New'});log(`${C(me().clientId).name} sent a new request`);save();render();toast('Request sent');break}
   }});
 let warned=null;const confirmNoFile=()=>{if(warned===ui.task)return true;warned=ui.task;toast('No file attached — add a link, or tap Submit again to send anyway');return false};
-document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='mf')submitModal();if(e.target.id==='auth')authSubmit()});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='svc-add')addService();if(e.target.id==='mf')submitModal();if(e.target.id==='auth')authSubmit()});
 document.addEventListener('change',e=>{if(e.target.name==='su-as'){const c=e.target.value==='client';$('#su-x-l').textContent=c?'Business name':'Your role';$('#su-x').placeholder=c?'e.g. Spice Route Kitchen':'e.g. Video editor'}});
 document.addEventListener('change',e=>{const id=e.target.id;if(id==='up'&&e.target.files[0])uploadFile(e.target.files[0]);
   if(id==='fp'){ui.proj=e.target.value;render()}if(id==='fw'){ui.who=e.target.value;render()}
@@ -705,6 +731,7 @@ function completeView(){const A=ui.auth,f=A.f||{},u=U(A.wait),cl=f.as==='client'
   <p class="mute" style="margin:0"><button class="lnk" data-act="a-mode" data-v="in">Use a different account</button></p>`}
 
 const SPECS=[
+  {k:'services',t:'services',f:[['id'],['name'],['sort']]},
   {k:'clients',t:'clients',f:[['id'],['name'],['industry'],['contact'],['phone'],['email'],['services'],['retainer'],['status']]},
   {k:'users',t:'profiles',f:[['id'],['name'],['email'],['phone'],['role'],['status'],['want'],['title'],['business'],['clientId','client_id']]},
   {k:'projects',t:'projects',f:[['id'],['clientId','client_id'],['name'],['service'],['start'],['due'],['team']]},
