@@ -231,84 +231,17 @@ const COLORS=['#9a5a2b','#3b6e8f','#5f7a4f','#8a4f6b','#a8842f','#5c5852','#2f6f
 
 const P={grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',brief:'M3 7h18v13H3zM8 7V4h8v3M3 12h18',folder:'M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',board:'M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v13h-4z',check:'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9',cal:'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4',money:'M2 6h20v12H2zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 9v.01M18 15v.01',chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',bell:'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0',plus:'M12 5v14M5 12h14',x:'M6 6l12 12M18 6L6 18',menu:'M3 6h18M3 12h18M3 18h18',tag:'M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01',inbox:'M22 12h-6l-2 3h-4l-2-3H2M5 5h14l3 7v7H2v-7z',link:'M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1',out:'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',search:'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3',leave:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2',user:'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',send:'M22 2L11 13M22 2l-7 20-4-9-9-4z',mail:'M3 5h18v14H3zM3 6l9 7 9-7',phone:'M7 2h10v20H7zM11 18h2'};
 const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]}"/></svg>`;
-const SPEC=['#ff4d5e','#ff9f1c','#ffd23f','#2ec4b6','#3d5afe','#8f5cff'];
 const logo=(big)=>`<svg class="${big?'big':'lg'}" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4ece0"/><stop offset="1" stop-color="#d8c8b0"/></linearGradient><linearGradient id="lg2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c47f4b"/><stop offset=".55" stop-color="#e2b88e"/><stop offset="1" stop-color="#efdcc3"/></linearGradient><linearGradient id="lg3" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#b9b0a4"/><stop offset="1" stop-color="#7f776d"/></linearGradient><linearGradient id="lg4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9c5629"/><stop offset="1" stop-color="#d48d57"/></linearGradient></defs><path d="M31 6L94 48L43 38Z" fill="url(#lg1)"/><path d="M31 6L43 38L43 50L6 92Z" fill="url(#lg2)"/><path d="M43 50L43 92L6 92Z" fill="url(#lg3)"/><path d="M43 62L94 48L43 73Z" fill="url(#lg4)"/></svg>`;
 
-function seed(){
-  const users=[
-    {id:'a1',name:'Admin',role:'admin',title:'Founder & Creative Director',owner:true},
-    {id:'e1',name:'Ananya Rao',role:'employee',title:'Video Editor'},
-    {id:'e2',name:'Rahul Varma',role:'employee',title:'Graphic Designer'},
-    {id:'e3',name:'Sneha Kulkarni',role:'employee',title:'Content Strategist'},
-    {id:'e4',name:'Karthik Naidu',role:'employee',title:'Performance Marketer'},
-    {id:'e5',name:'Divya Menon',role:'employee',title:'Web Developer'}];
-  const clients=[
-    {id:'c1',name:'Spice Route Kitchen',industry:'Restaurant',contact:'Vikram Reddy',phone:'98480 12345',email:'vikram@spiceroute.in',services:['Social Media Management','Video Production','Performance Marketing'],retainer:45000,status:'Active'},
-    {id:'c2',name:'Aranya Builders',industry:'Real estate',contact:'Meera Iyer',phone:'90000 45678',email:'meera@aranyabuilders.in',services:['Branding','Website Development','Digital Marketing'],retainer:80000,status:'Active'},
-    {id:'c3',name:'Lumen Dental Studio',industry:'Healthcare',contact:'Dr. Sameer Khan',phone:'99890 22110',email:'hello@lumendental.in',services:['Social Media Management','Graphic Design'],retainer:30000,status:'Active'},
-    {id:'c4',name:'Kalakriti Handlooms',industry:'Retail',contact:'Lakshmi Prasad',phone:'97010 66789',email:'lakshmi@kalakriti.in',services:['Branding','Performance Marketing','Video Production'],retainer:55000,status:'Active'}];
-  for(const c of clients)users.push({id:'u'+c.id,name:c.contact,role:'client',clientId:c.id,title:c.name,email:c.email,phone:c.phone.replace(/\D/g,'')});
-  const CT={a1:['prismmedia.admin@gmail.com','9000000001'],e1:['ananya.rao@gmail.com','9000000002'],e2:['rahul.varma@gmail.com','9000000003'],e3:['sneha.kulkarni@gmail.com','9000000004'],e4:['karthik.naidu@gmail.com','9000000005'],e5:['divya.menon@gmail.com','9000000006']};
-  for(const u of users){if(CT[u.id])[u.email,u.phone]=CT[u.id];u.status='approved'}
-  users.push({id:'n1',name:'Priya Sharma',role:'pending',want:'employee',title:'Motion Designer',email:'priya.designs@gmail.com',phone:'9876543210',status:'pending',via:'Gmail',reqAt:'Today, 9:05 am'});
-  const projects=[
-    {id:'p1',clientId:'c1',name:'December social calendar',service:'Social Media Management',start:day(-12),due:day(20),team:['e3','e2','e1']},
-    {id:'p2',clientId:'c1',name:'New menu launch reels',service:'Video Production',start:day(-8),due:day(6),team:['e1','e3']},
-    {id:'p3',clientId:'c2',name:'Brand identity refresh',service:'Branding',start:day(-15),due:day(14),team:['e2','e3']},
-    {id:'p4',clientId:'c2',name:'Project launch website',service:'Website Development',start:day(-5),due:day(35),team:['e5','e2']},
-    {id:'p5',clientId:'c3',name:'Patient awareness series',service:'Graphic Design',start:day(-10),due:day(10),team:['e2','e3']},
-    {id:'p6',clientId:'c4',name:'Festive season Meta ads',service:'Performance Marketing',start:day(-9),due:day(4),team:['e4','e2','e1']}];
-  const T=(id,p,title,a,d,s,pr,extra={})=>({id,projectId:p,title,assignee:a,due:day(d),status:s,priority:pr,desc:'',files:[],comments:[],doneAt:s==='done'?day(d-1):null,...extra});
-  const tasks=[
-    T('t1','p1','Write December content calendar','e3',-3,'done','high'),
-    T('t2','p1','Design 12 static posts for week 2','e2',2,'doing','med',{desc:'Use the new warm palette. 1080×1350, Telugu + English captions on 4 posts.'}),
-    T('t3','p1','Caption copy for week 2 posts','e3',1,'review','med',{files:[{name:'Week 2 captions',url:'https://docs.google.com/'}]}),
-    T('t4','p1','Shoot behind-the-kitchen reel','e1',5,'todo','med'),
-    T('t5','p2',"Edit 'Chef's special' reel (30s)",'e1',1,'client','high',{files:[{name:'Reel v2 export',url:'https://drive.google.com/'}],comments:[{by:'a1',text:'Looks great — sending to Vikram for approval.',at:'Yesterday',pub:true}]}),
-    T('t6','p2','Menu launch reel scripts','e3',-2,'done','med'),
-    T('t7','p3','Logo concepts — 3 directions','e2',3,'doing','high'),
-    T('t8','p3','Brand voice and tagline options','e3',0,'review','high'),
-    T('t9','p4','Sitemap and wireframes','e5',6,'doing','med'),
-    T('t10','p4','Homepage design','e2',12,'todo','med'),
-    T('t11','p5','Infographic: 5 signs you need a dental check-up','e2',-1,'doing','high'),
-    T('t12','p5','Awareness series copy (6 posts)','e3',-4,'done','med'),
-    T('t13','p6','Set up festive campaign in Ads Manager','e4',1,'doing','high'),
-    T('t14','p6','Ad creatives — 4 carousel sets','e2',2,'client','high',{files:[{name:'Carousel sets (Figma)',url:'https://www.figma.com/'}]}),
-    T('t15','p6','15s product video ad','e1',3,'review','high'),
-    T('t16','p6','Audience and budget plan','e4',-5,'done','med')];
-  const m=o=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+o);return iso(d)};
-  const invoices=[
-    {id:'PM-0021',clientId:'c1',desc:'Monthly retainer',amount:45000,issued:m(-5),due:m(-5),status:'Paid'},
-    {id:'PM-0022',clientId:'c2',desc:'Branding — advance',amount:60000,issued:m(-4),due:m(-4),status:'Paid'},
-    {id:'PM-0023',clientId:'c1',desc:'Monthly retainer',amount:45000,issued:m(-3),due:m(-3),status:'Paid'},
-    {id:'PM-0024',clientId:'c4',desc:'Festive shoot',amount:72000,issued:m(-3),due:m(-3),status:'Paid'},
-    {id:'PM-0025',clientId:'c3',desc:'Monthly retainer',amount:30000,issued:m(-2),due:m(-2),status:'Paid'},
-    {id:'PM-0026',clientId:'c2',desc:'Monthly retainer',amount:80000,issued:m(-2),due:m(-2),status:'Paid'},
-    {id:'PM-0027',clientId:'c1',desc:'Monthly retainer',amount:45000,issued:m(-1),due:m(-1),status:'Paid'},
-    {id:'PM-0028',clientId:'c4',desc:'Monthly retainer',amount:55000,issued:m(-1),due:m(-1),status:'Paid'},
-    {id:'PM-0029',clientId:'c1',desc:'Monthly retainer',amount:45000,issued:m(0),due:day(3),status:'Paid'},
-    {id:'PM-0030',clientId:'c2',desc:'Website — 50% advance',amount:120000,issued:day(-4),due:day(5),status:'Pending'},
-    {id:'PM-0031',clientId:'c3',desc:'Monthly retainer',amount:30000,issued:day(-20),due:day(-6),status:'Pending'},
-    {id:'PM-0032',clientId:'c4',desc:'Monthly retainer',amount:55000,issued:day(-2),due:day(12),status:'Pending'}];
-  return {version:2,services:DEFAULT_SERVICES(),users,clients,projects,tasks,invoices,
-    requests:[{id:'r1',clientId:'c1',text:'Need 3 Sankranti offer creatives + one reel for the thali combo. Can we post by the 12th?',at:'Today, 10:12 am',status:'New'}],
-    leaves:[{id:'l1',userId:'e1',from:day(8),to:day(9),reason:'Family function',status:'Pending'}],
-    activity:[{at:'Today, 11:40 am',text:'Sneha Kulkarni submitted “Brand voice and tagline options” for review'},{at:'Today, 10:12 am',text:'Spice Route Kitchen sent a new request'},{at:'Yesterday',text:'Admin sent “Chef\'s special reel” to the client'},{at:'Yesterday',text:'Invoice PM-0029 marked paid'}]};
-}
+function seed(){return {version:2,services:DEFAULT_SERVICES(),invites:[],adminReqs:[],users:[],clients:[],projects:[],tasks:[],invoices:[],requests:[],leaves:[],activity:[]}}
 
 const KEY='prism-media-v1';
 const CFG=window.PRISM_CONFIG||{};const LIVE=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);
 const emptyDb=()=>({version:2,services:[],invites:[],adminReqs:[],users:[],clients:[],projects:[],tasks:[],invoices:[],requests:[],leaves:[],activity:[]});
 let db,session,sb=null;
-if(LIVE){db=emptyDb()}else{
-try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
-if(!db)db=seed();
-if(db.version!==2){const s0=seed();for(const u of db.users){const m=s0.users.find(x=>x.id===u.id);if(!u.email)u.email=m?m.email:(db.clients.find(c=>c.id===u.clientId)||{}).email||'';if(!u.phone)u.phone=m?m.phone:'';if(!u.status)u.status='approved'}if(!db.users.some(u=>u.id==='n1'))db.users.push(s0.users.find(u=>u.id==='n1'));db.version=2}
-try{session=JSON.parse(localStorage.getItem(KEY+'-s')||'null')}catch(e){}
-}
+db=emptyDb();
 if(!LIVE&&!db.services)db.services=DEFAULT_SERVICES();
 if(!db.adminReqs)db.adminReqs=[];
-if(!LIVE){const a1=db.users.find(u=>u.id==='a1');if(a1)a1.owner=true}
 const save=()=>{if(LIVE)return liveSave();try{localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem(KEY+'-s',JSON.stringify(session))}catch(e){}};
 const A0=()=>({mode:'in',method:'google',step:'enter',email:'',phone:'',code:'',err:'',wait:null,f:null});
 const ui={auth:A0(),view:null,proj:'',who:'',q:'',cq:'',cal:null,task:null,modal:null,menu:false,bell:false,pick:'admin'};
@@ -421,7 +354,7 @@ function loginView(){const A=ui.auth;let body;
     ${field('su-e','Gmail address',`<input class="inp" id="su-e" type="email" autocomplete="email" placeholder="you@gmail.com" value="${esc(f.e||'')}">`)}
     ${field('su-p','Mobile number',`<div class="cc"><span>+91</span><input class="inp" id="su-p" inputmode="numeric" autocomplete="tel-national" maxlength="11" placeholder="98765 43210" value="${esc(f.p||'')}"></div>`)}
     <div class="fld"><label>Joining as</label><div class="chips"><label><input type="radio" name="su-as" value="employee" ${cl?'':'checked'}>Team member</label><label><input type="radio" name="su-as" value="client" ${cl?'checked':''}>Client</label></div></div>
-    <div class="fld"><label id="su-x-l" for="su-x">${cl?'Business name':'Your role'}</label><input class="inp" id="su-x" placeholder="${cl?'e.g. Spice Route Kitchen':'e.g. Video editor'}" value="${esc(f.x||'')}"></div>
+    <div class="fld"><label id="su-x-l" for="su-x">${cl?'Business name':'Your role'}</label><input class="inp" id="su-x" placeholder="${cl?'Your business name':'e.g. Video editor'}" value="${esc(f.x||'')}"></div>
     <button class="btn pri big" type="submit">${ic('send')}Send request</button></form>
     <p class="mute" style="margin:0">Already approved? <button class="lnk" data-act="a-mode" data-v="in">Sign in</button></p>`}
   else{const ph=A.method==='phone';
@@ -429,9 +362,8 @@ function loginView(){const A=ui.auth;let body;
     <div class="seg" role="tablist"><button role="tab" aria-selected="${!ph}" data-act="a-method" data-v="google">${ic('mail')}Gmail</button><button role="tab" aria-selected="${ph}" data-act="a-method" data-v="phone">${ic('phone')}Mobile number</button></div>
     <form id="auth" class="aform" novalidate>${err}${!ph&&LIVE?`<button class="btn pri big" type="submit">${ic('mail')}Continue with Google</button><p class="note" style="margin:0">You’ll choose your Gmail account on Google’s sign-in screen.</p>`:!ph?`${field('a-email','Gmail address',`<input class="inp" id="a-email" type="email" autocomplete="email" placeholder="you@gmail.com" value="${esc(A.email)}">`)}<button class="btn pri big" type="submit">Continue with Gmail</button>`
      :A.step==='enter'?`${field('a-phone','Mobile number',`<div class="cc"><span>+91</span><input class="inp" id="a-phone" inputmode="numeric" autocomplete="tel-national" maxlength="11" placeholder="98765 43210" value="${esc(A.phone)}"></div>`)}<button class="btn pri big" type="submit">Send OTP</button>`
-     :`<p style="margin:0">Enter the 6-digit code sent to <b>${mask(A.phone)}</b></p>${LIVE?'':`<div class="demo-otp">Demo mode — no SMS is sent. Your code is <b>${A.code}</b></div>`}${field('a-otp','One-time code',`<input class="inp otp" id="a-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">`)}<button class="btn pri big" type="submit">Verify and sign in</button><div class="row sb"><button type="button" class="lnk" data-act="a-change">Change number</button><button type="button" class="lnk" data-act="a-resend">Resend code</button></div>`}</form>
-    ${LIVE?'<p class="mute" style="margin:0">New here? Sign in with your Gmail or mobile number, add a few details, and the admin will approve your access.</p>':'<p class="mute" style="margin:0">New to Prism Media? <button class="lnk" data-act="a-mode" data-v="up">Request access</button></p>'}
-    ${LIVE?'':`<details class="demo"><summary>Demo accounts</summary><div class="list">${[['Admin','prismmedia.admin@gmail.com','9000000001'],['Team member','ananya.rao@gmail.com','9000000002'],['Client','vikram@spiceroute.in','9848012345'],['Pending approval','priya.designs@gmail.com','9876543210']].map(([r,e,p])=>`<div class="li"><div class="t"><b style="font-weight:500">${r}</b><br><small>${e} · ${fmtPh(p)}</small></div><button class="btn sm" data-act="demo" data-e="${e}">Gmail</button><button class="btn sm" data-act="demo" data-p="${p}">Mobile</button></div>`).join('')}</div></details>`}`}
+     :`<p style="margin:0">Enter the 6-digit code sent to <b>${mask(A.phone)}</b></p>${field('a-otp','One-time code',`<input class="inp otp" id="a-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">`)}<button class="btn pri big" type="submit">Verify and sign in</button><div class="row sb"><button type="button" class="lnk" data-act="a-change">Change number</button><button type="button" class="lnk" data-act="a-resend">Resend code</button></div>`}</form>
+    ${LIVE?'<p class="mute" style="margin:0">New here? Sign in with your Gmail or mobile number, add a few details, and the admin will approve your access.</p>':'<p class="mute" style="margin:0">New to Prism Media? <button class="lnk" data-act="a-mode" data-v="up">Request access</button></p>'}`}
   return `<div class="login"><section class="hero"><div class="brand">${logo()}<span class="bt">PRISM<small>MEDIA</small></span></div>${logo(true)}<div><h1>One vision. Multiple possibilities.</h1><p>Your projects, approvals and updates, all in one place.</p></div></section><section class="signin">${body}</section></div>`}
 
 /* ---------- access requests (admin) ---------- */
@@ -465,7 +397,7 @@ VIEWS.dashboard=()=>{
    <div class="card"><h3>Projects at a glance</h3><div class="list">${db.projects.map(p=>`<div class="li"><div class="t"><div class="row sb"><span><b>${esc(p.name)}</b> <small>· ${esc(C(p.clientId).name)}</small></span>${dueTag(p.due)}</div><div class="bar" style="margin-top:6px"><i style="width:${prog(p)}%"></i></div></div></div>`).join('')}</div></div>
    <div class="card"><h3>Client requests & activity</h3><div class="list">${reqs.map(q=>`<div class="li"><span class="ico">${ic('inbox')}</span><div class="t"><b>${esc(C(q.clientId).name)}</b><br><small>${esc(q.text)}</small></div><button class="btn sm" data-act="req-task" data-id="${q.id}">Make task</button></div>`).join('')}
     ${db.activity.slice(0,6).map(a=>`<div class="li"><div class="t">${esc(a.text)}<br><small>${esc(a.at)}</small></div></div>`).join('')}</div></div>
-  </div><p class="note" style="margin-top:14px">Sample data — clients, people and figures are placeholders for you to replace.</p>`};
+  </div>`};
 const taskLi=t=>`<div class="li" style="cursor:pointer" data-act="open" data-id="${t.id}">${av(t.assignee)}<div class="t"><b style="font-weight:500">${esc(t.title)}</b><br><small>${esc(C(Pj(t.projectId).clientId).name)} · ${esc(Pj(t.projectId).name)}</small></div><div style="text-align:right">${dueTag(t.due,t.status==='done')}<br>${badge(t.status)}</div></div>`;
 
 VIEWS.clients=()=>{const q=ui.cq.toLowerCase();const list=db.clients.filter(c=>(c.name+c.industry+c.contact).toLowerCase().includes(q));
@@ -755,7 +687,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   }});
 let warned=null;const confirmNoFile=()=>{if(warned===ui.task)return true;warned=ui.task;toast('No file attached — add a link, or tap Submit again to send anyway');return false};
 document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='svc-add')addService();if(e.target.id==='mf')submitModal();if(e.target.id==='auth')authSubmit()});
-document.addEventListener('change',e=>{if(e.target.name==='su-as'){const c=e.target.value==='client';$('#su-x-l').textContent=c?'Business name':'Your role';$('#su-x').placeholder=c?'e.g. Spice Route Kitchen':'e.g. Video editor'}});
+document.addEventListener('change',e=>{if(e.target.name==='su-as'){const c=e.target.value==='client';$('#su-x-l').textContent=c?'Business name':'Your role';$('#su-x').placeholder=c?'Your business name':'e.g. Video editor'}});
 document.addEventListener('change',e=>{const id=e.target.id;if(id==='up'&&e.target.files[0])uploadFile(e.target.files[0]);
   if(id==='fp'){ui.proj=e.target.value;render()}if(id==='fw'){ui.who=e.target.value;render()}
   if(id==='st'){const t=db.tasks.find(x=>x.id===ui.task);setStatus(t,e.target.value);log(`Admin moved “${t.title}” to ${ST[t.status]}`);save();render()}});
@@ -777,7 +709,7 @@ function completeView(){const A=ui.auth,f=A.f||{},u=U(A.wait),cl=f.as==='client'
   ${needE?field('su-e','Gmail address',`<input class="inp" id="su-e" type="email" autocomplete="email" placeholder="you@gmail.com" value="${esc(f.e||'')}">`)
     :field('su-p','Mobile number',`<div class="cc"><span>+91</span><input class="inp" id="su-p" inputmode="numeric" autocomplete="tel-national" maxlength="11" placeholder="98765 43210" value="${esc(f.p||'')}"></div>`)}
   <div class="fld"><label>Joining as</label><div class="chips"><label><input type="radio" name="su-as" value="employee" ${cl?'':'checked'}>Team member</label><label><input type="radio" name="su-as" value="client" ${cl?'checked':''}>Client</label></div></div>
-  <div class="fld"><label id="su-x-l" for="su-x">${cl?'Business name':'Your role'}</label><input class="inp" id="su-x" placeholder="${cl?'e.g. Spice Route Kitchen':'e.g. Video editor'}" value="${esc(f.x||'')}"></div>
+  <div class="fld"><label id="su-x-l" for="su-x">${cl?'Business name':'Your role'}</label><input class="inp" id="su-x" placeholder="${cl?'Your business name':'e.g. Video editor'}" value="${esc(f.x||'')}"></div>
   <button class="btn pri big" type="submit">${ic('send')}Send request</button></form>
   <p class="mute" style="margin:0"><button class="lnk" data-act="a-mode" data-v="in">Use a different account</button></p>`}
 
@@ -867,7 +799,7 @@ async function boot(){$('#root').innerHTML='<div style="padding:40px;font-family
     sb.auth.onAuthStateChange((ev,s)=>{if(ev==='TOKEN_REFRESHED')return;setTimeout(()=>handleSession(s),0)});
     if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   }catch(e){$('#root').innerHTML=`<div style="padding:40px">${esc(e.message)}</div>`}}
-if(LIVE)boot();else render();
+if(LIVE)boot();else $('#root').innerHTML='<div style="padding:48px 24px;max-width:560px;font-family:Montserrat,Inter,sans-serif"><h1 style="font-size:26px">Prism Media</h1><p>This app is not connected to its database yet. Add the Supabase project URL and public key in <code>PRISM_CONFIG</code> at the top of index.html.</p></div>';
 }
 </script>
 </body>
