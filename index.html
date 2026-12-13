@@ -27,34 +27,46 @@ button{cursor:pointer}:focus-visible{outline:2px solid var(--acc);outline-offset
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <style>
-/* App intro: Prism Media logo animation */
-#intro{position:fixed;inset:0;z-index:100;background:radial-gradient(120% 90% at 50% 42%,#17181c 0%,#08080a 72%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,2.6vh,26px);cursor:pointer;transition:opacity .55s ease,visibility .55s;font-family:Montserrat,Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+/* App intro: cinematic Prism Media logo animation */
+#intro{position:fixed;inset:0;z-index:100;overflow:hidden;background:#050506;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity .45s ease,visibility .45s;font-family:Montserrat,Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 #intro.out{opacity:0;visibility:hidden}
-#intro .mk{width:clamp(118px,30vw,188px);height:auto;overflow:visible;margin-bottom:clamp(4px,1vh,10px)}
-#intro .f{opacity:0;animation:pmFold .6s cubic-bezier(.2,.8,.2,1) forwards}
-#intro .f1{transform-origin:94px 48px;animation-delay:.15s}
-#intro .f2{transform-origin:31px 6px;animation-delay:.32s}
-#intro .f3{transform-origin:6px 92px;animation-delay:.49s}
-#intro .f4{transform-origin:94px 48px;animation-delay:.66s}
-#intro .sh{transform:translateX(0);animation:pmSheen .9s ease-in-out 1.05s forwards}
-#intro .wm{display:flex;color:#f2ead9;font-weight:400;font-size:clamp(32px,8.6vw,62px);letter-spacing:.32em;padding-left:.32em;line-height:1}
-#intro .wm span{opacity:0;transform:translateY(12px);animation:pmUp .55s ease forwards}
-#intro .wm span:nth-child(1){animation-delay:1s}#intro .wm span:nth-child(2){animation-delay:1.08s}#intro .wm span:nth-child(3){animation-delay:1.16s}#intro .wm span:nth-child(4){animation-delay:1.24s}#intro .wm span:nth-child(5){animation-delay:1.32s}
+#intro .streak{position:absolute;top:50%;left:50%;height:2px;width:0;transform:translate(-50%,-50%);background:linear-gradient(90deg,transparent,#c98a5b 18%,#fff4e4 50%,#c98a5b 82%,transparent);box-shadow:0 0 22px 3px rgba(201,138,91,.55);opacity:0;animation:pmStreak .8s cubic-bezier(.6,0,.3,1) .1s forwards}
+#intro .flash{position:absolute;inset:0;background:radial-gradient(circle closest-side at 50% 44%,rgba(255,236,214,.32),rgba(255,236,214,0));opacity:0;animation:pmFlash .55s ease-out .78s forwards}
+#intro .stage{display:flex;flex-direction:column;align-items:center;gap:clamp(12px,2.4vh,24px);animation:pmZoom .75s cubic-bezier(.55,0,.9,.4) 3.15s forwards}
+#intro .mkw{position:relative;margin-bottom:clamp(4px,1vh,10px)}
+#intro .burst{position:absolute;left:50%;top:50%;width:min(150vw,640px);height:min(150vw,640px);border-radius:50%;transform:translate(-50%,-50%) scale(0);background:radial-gradient(closest-side,rgba(212,149,95,.5) 0%,rgba(201,138,91,.14) 45%,rgba(201,138,91,0) 100%);opacity:0;animation:pmBurst 1.5s ease-out .8s forwards;pointer-events:none}
+#intro .mk{position:relative;display:block;width:clamp(118px,30vw,188px);height:auto;overflow:visible}
+#intro .f{opacity:0;transform-origin:50px 50px;animation:pmSlam .55s cubic-bezier(.2,1.35,.4,1) forwards}
+#intro .f1{animation-delay:.8s}#intro .f2{animation-delay:.9s}#intro .f3{animation-delay:1s}#intro .f4{animation-delay:1.1s}
+#intro .beams{animation:pmOut .8s ease 2.3s forwards}
+#intro .beams path{fill:none;stroke-width:1.8;filter:drop-shadow(0 0 3px rgba(212,149,95,.7));stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:pmBeam .7s cubic-bezier(.2,.8,.2,1) forwards}
+#intro .beams path:nth-child(1){animation-delay:1.15s}#intro .beams path:nth-child(2){animation-delay:1.2s}#intro .beams path:nth-child(3){animation-delay:1.25s}#intro .beams path:nth-child(4){animation-delay:1.3s}#intro .beams path:nth-child(5){animation-delay:1.35s}
+#intro .sh{animation:pmSheen .9s ease-in-out 1.7s forwards}
+#intro .wm{color:#f2ead9;font-weight:400;font-size:clamp(32px,8.6vw,62px);line-height:1;white-space:nowrap;opacity:0;letter-spacing:1.1em;padding-left:1.1em;filter:blur(10px);animation:pmTrack 1s cubic-bezier(.2,.8,.2,1) 1.45s forwards}
 #intro .md{display:flex;align-items:center;gap:clamp(10px,2.4vw,18px)}
-#intro .md i{display:block;width:clamp(34px,10vw,84px);height:1.5px;background:#c98a5b;transform:scaleX(0);animation:pmLine .65s ease 1.55s forwards}
+#intro .md i{display:block;width:clamp(34px,10vw,84px);height:1.5px;background:#c98a5b;transform:scaleX(0);animation:pmLine .6s ease 2.15s forwards}
 #intro .md i:first-child{transform-origin:right center}#intro .md i:last-child{transform-origin:left center}
-#intro .md b{color:#c98a5b;font-weight:500;font-size:clamp(12px,3vw,19px);letter-spacing:.6em;padding-left:.6em;opacity:0;animation:pmFade .6s ease 1.72s forwards}
-#intro .tg{color:#e6dfd2;font-weight:500;font-size:clamp(8.5px,2.5vw,13px);letter-spacing:.28em;padding-left:.28em;margin-top:clamp(6px,1.4vh,14px);opacity:0;animation:pmFade .7s ease 2.05s forwards;text-align:center}
-@keyframes pmFold{from{opacity:0;transform:scale(.25) rotate(-10deg)}to{opacity:1;transform:none}}
+#intro .md b{color:#c98a5b;font-weight:500;font-size:clamp(12px,3vw,19px);letter-spacing:.6em;padding-left:.6em;opacity:0;animation:pmFade .6s ease 2.3s forwards}
+#intro .tg{color:#e6dfd2;font-weight:500;font-size:clamp(8.5px,2.5vw,13px);letter-spacing:.28em;padding-left:.28em;margin-top:clamp(6px,1.4vh,14px);opacity:0;animation:pmFade .6s ease 2.55s forwards;text-align:center;white-space:nowrap}
+@keyframes pmStreak{0%{width:0;opacity:0}35%{width:80vw;opacity:1}72%{width:80vw;opacity:1;height:2px}100%{width:0;opacity:0;height:8px}}
+@keyframes pmFlash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+@keyframes pmBurst{0%{transform:translate(-50%,-50%) scale(0);opacity:0}30%{opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:.4}}
+@keyframes pmSlam{from{opacity:0;transform:scale(2.4)}to{opacity:1;transform:none}}
+@keyframes pmBeam{to{stroke-dashoffset:0}}
+@keyframes pmOut{to{opacity:0}}
 @keyframes pmSheen{to{transform:translateX(170px)}}
-@keyframes pmUp{to{opacity:1;transform:none}}
+@keyframes pmTrack{to{opacity:1;letter-spacing:.32em;padding-left:.32em;filter:blur(0)}}
 @keyframes pmLine{to{transform:scaleX(1)}}
 @keyframes pmFade{to{opacity:1}}
-@media (prefers-reduced-motion:reduce){#intro .f,#intro .wm span,#intro .md b,#intro .tg{opacity:1!important;transform:none!important}#intro .md i{transform:none!important}#intro .sh{display:none}}
+@keyframes pmZoom{to{transform:scale(7);opacity:0;filter:blur(6px)}}
+@media (prefers-reduced-motion:reduce){#intro .f,#intro .wm,#intro .md b,#intro .tg{opacity:1!important;transform:none!important;filter:none!important;letter-spacing:.32em!important}#intro .md i{transform:none!important}#intro .sh,#intro .beams,#intro .streak,#intro .flash,#intro .burst{display:none}}
 </style>
 </head>
 <body>
 <div id="intro" role="img" aria-label="Prism Media. One vision. Multiple possibilities." title="Tap to skip">
+<div class="streak"></div><div class="flash"></div>
+<div class="stage">
+<div class="mkw"><div class="burst"></div>
 <svg class="mk" viewBox="0 0 100 100" aria-hidden="true">
 <defs>
 <linearGradient id="pmG1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4ece0"/><stop offset="1" stop-color="#d8c8b0"/></linearGradient>
@@ -64,22 +76,24 @@ button{cursor:pointer}:focus-visible{outline:2px solid var(--acc);outline-offset
 <linearGradient id="pmSh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <clipPath id="pmClip"><path d="M31 6L94 48L43 38Z M31 6L43 38L43 50L6 92Z M43 50L43 92L6 92Z M43 62L94 48L43 73Z"/></clipPath>
 </defs>
+<g class="beams"><path pathLength="1" d="M94 48L380 4" stroke="#f2ead9" stroke-opacity=".85"/><path pathLength="1" d="M94 48L380 30" stroke="#e2b88e" stroke-opacity=".8"/><path pathLength="1" d="M94 48L380 52" stroke="#d48d57" stroke-opacity=".8"/><path pathLength="1" d="M94 48L380 76" stroke="#c98a5b" stroke-opacity=".7"/><path pathLength="1" d="M94 48L380 100" stroke="#9c5629" stroke-opacity=".7"/></g>
 <path class="f f1" d="M31 6L94 48L43 38Z" fill="url(#pmG1)"/>
 <path class="f f2" d="M31 6L43 38L43 50L6 92Z" fill="url(#pmG2)"/>
 <path class="f f3" d="M43 50L43 92L6 92Z" fill="url(#pmG3)"/>
 <path class="f f4" d="M43 62L94 48L43 73Z" fill="url(#pmG4)"/>
 <g clip-path="url(#pmClip)"><g transform="skewX(-20)"><rect class="sh" x="-50" y="0" width="28" height="100" fill="url(#pmSh)"/></g></g>
-</svg>
-<div class="wm"><span>P</span><span>R</span><span>I</span><span>S</span><span>M</span></div>
+</svg></div>
+<div class="wm">PRISM</div>
 <div class="md"><i></i><b>MEDIA</b><i></i></div>
 <div class="tg">ONE VISION. MULTIPLE POSSIBILITIES.</div>
+</div>
 </div>
 <script>
 (function(){var el=document.getElementById('intro');if(!el)return;var seen=false;try{seen=sessionStorage.getItem('pm-intro')==='1';sessionStorage.setItem('pm-intro','1')}catch(e){}
 if(seen){el.parentNode.removeChild(el);return}
 var rm=false;try{rm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
-var t,done=false;function hide(){if(done)return;done=true;clearTimeout(t);el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},650)}
-el.addEventListener('click',hide);t=setTimeout(hide,rm?1000:3200)})();
+var t,done=false;function hide(){if(done)return;done=true;clearTimeout(t);el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el)},500)}
+el.addEventListener('click',hide);t=setTimeout(hide,rm?1000:3700)})();
 </script>
 <style>
 /* sign-in */
