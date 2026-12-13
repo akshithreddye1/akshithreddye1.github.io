@@ -137,7 +137,7 @@ el.addEventListener('click',hide);t=setTimeout(hide,rm?1000:3200)})();
 <style>
 /* shared parts */
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--panel);font-weight:500;white-space:nowrap}
-.btn svg{width:16px;height:16px}.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}.btn.sm{min-height:34px;padding:0 10px;font-size:13px}.btn.ghost{background:none}
+.btn svg{width:16px;height:16px}.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}.btn.danger{background:none;border-color:color-mix(in srgb,var(--bad) 45%,transparent);color:var(--bad)}.btn.danger.solid{background:var(--bad);border-color:var(--bad);color:#fff}.btn.sm{min-height:34px;padding:0 10px;font-size:13px}.btn.ghost{background:none}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
 .card h3{font-size:15px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}.g3{grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr))}
@@ -371,7 +371,7 @@ function render(){
     <button class="ib" data-act="bell" aria-label="Notifications">${ic('bell')}${al.length?'<span class="dot"></span>':''}</button></div>
     ${ui.bell?`<div class="pop"><div class="row sb" style="padding:8px 0"><b>Notifications</b><small class="mute">${al.length}</small></div><div class="list">${al.length?al.map(a=>`<div class="li" style="cursor:pointer" data-act="go" data-v="${a.go}"><div class="t">${esc(a.t)}<br><small>${esc(a.s)}</small></div></div>`).join(''):'<p class="mute">You’re all caught up.</p>'}</div></div>`:''}
     <div class="page">${VIEWS[ui.view]()}</div></div></div>
-  ${ui.task?drawer():''}${ui.modal?`<div class="ov" data-act="close-bg"><form class="modal" id="mf">${ui.modal.html}</form></div>`:''}`;
+  ${ui.task?drawer():''}${ui.modal?`<div class="ov" style="z-index:50" data-act="close-bg"><form class="modal" id="mf">${ui.modal.html}</form></div>`:''}`;
   bindDrag();ui.anim=false;
 }
 const addBtn=()=>{const v=ui.view,r=role();
@@ -474,7 +474,7 @@ VIEWS.projects=()=>{const ps=myProjects();
   return `<div class="card" style="display:grid;gap:12px"><div class="row sb"><span class="tag">${esc(SHORT[p.service]||p.service)}</span>${dueTag(p.due,pc===100)}</div>
    <div><h3 style="margin:0;font-size:17px">${esc(p.name)}</h3><small class="mute">${esc(C(p.clientId).name)}</small></div>
    <div><div class="row sb" style="font-size:13px;margin-bottom:6px"><span class="mute">${ts.filter(t=>t.status==='done').length} of ${ts.length} tasks done</span><b>${pc}%</b></div><div class="bar"><i style="width:${pc}%"></i></div></div>
-   <div class="row sb"><div class="avs">${p.team.map(av).join('')}</div><button class="btn sm" data-act="proj-board" data-id="${p.id}">View tasks</button></div></div>`}).join('')}</div>`:'<div class="empty">No projects yet.</div>'};
+   <div class="row sb"><div class="avs">${p.team.map(av).join('')}</div><span class="row" style="gap:6px">${role()==='admin'?`<button class="btn sm danger" data-act="ask-del" data-k="project" data-id="${esc(p.id)}" aria-label="Delete project">Delete</button>`:''}<button class="btn sm" data-act="proj-board" data-id="${p.id}">View tasks</button></span></div></div>`}).join('')}</div>`:'<div class="empty">No projects yet.</div>'};
 
 VIEWS.tasks=()=>{const r=role();let ts=myTasks();
   if(ui.proj)ts=ts.filter(t=>t.projectId===ui.proj);if(ui.who)ts=ts.filter(t=>t.assignee===ui.who);
@@ -574,12 +574,12 @@ function drawer(){const t=db.tasks.find(x=>x.id===ui.task);if(!t)return '';const
   ${r!=='client'?`<div class="row wrap" style="margin-top:8px"><input class="inp" style="flex:1 1 120px" id="fn" placeholder="Name"><input class="inp" style="flex:2 1 200px" id="fu" placeholder="Drive / Figma / Docs link"><button class="btn" data-act="add-file">Add link</button>${LIVE?`<label class="btn">${ic('plus')}Upload file<input type="file" id="up" hidden></label>`:''}</div>`:''}</div>
   <div style="display:grid;gap:8px"><b>${r==='client'?'Feedback':'Comments'}</b>${coms.map(cm).join('')||'<p class="note">No comments yet.</p>'}
   <textarea class="inp" id="cmt" rows="2" placeholder="Write a comment…"></textarea>
-  <div class="row sb">${r==='admin'?'<label class="row" style="font-size:13px"><input type="checkbox" id="pub"> Visible to client</label>':'<span></span>'}<button class="btn pri" data-act="comment">Post</button></div></div></aside>`}
+  <div class="row sb">${r==='admin'?'<label class="row" style="font-size:13px"><input type="checkbox" id="pub"> Visible to client</label>':'<span></span>'}<button class="btn pri" data-act="comment">Post</button></div></div>${r==='admin'?`<div style="border-top:1px solid var(--line);padding-top:14px"><button class="btn danger" data-act="ask-del" data-k="task" data-id="${esc(t.id)}">Delete task</button></div>`:''}</aside>`}
 
 /* ---------- modals ---------- */
 const opt=(arr,sel)=>arr.map(([v,l])=>`<option value="${esc(v)}" ${v===sel?'selected':''}>${esc(l)}</option>`).join('');
 const field=(id,label,inner)=>`<div class="fld"><label for="${id}">${label}</label>${inner}</div>`;
-const foot=(lbl='Save')=>`<div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-act="close">Cancel</button><button class="btn pri" type="submit">${lbl}</button></div>`;
+const foot=(lbl='Save',left='')=>`<div class="row" style="justify-content:flex-end">${left?`<span style="margin-right:auto">${left}</span>`:''}<button type="button" class="btn" data-act="close">Cancel</button><button class="btn pri" type="submit">${lbl}</button></div>`;
 function openM(kind,id){let h='';
   if(kind==='task'){const q=id?db.requests.find(r=>r.id===id):null;const cps=q?db.projects.filter(p=>p.clientId===q.clientId):db.projects;
     h=`<h2>${q?'Turn request into task':'New task'}</h2>${field('m-t','Title',`<input class="inp" id="m-t" required value="${q?esc(q.text.slice(0,70)):''}">`)}
@@ -590,15 +590,35 @@ function openM(kind,id){let h='';
     <div class="fld"><label>Team</label><div class="chips">${emps().map(e=>`<label><input type="checkbox" name="team" value="${e.id}">${esc(e.name)}</label>`).join('')}</div></div>${foot('Create project')}`;
   if(kind==='client'){const c=id?C(id):{services:[],status:'Active'};
     h=`<h2>${id?'Edit client':'Add client'}</h2>${field('m-n','Business name',`<input class="inp" id="m-n" required value="${esc(c.name||'')}">`)}<div class="f2">${field('m-i','Industry',`<input class="inp" id="m-i" value="${esc(c.industry||'')}" placeholder="Restaurant, real estate…">`)}${field('m-co','Contact person',`<input class="inp" id="m-co" value="${esc(c.contact||'')}">`)}${field('m-ph','Phone / WhatsApp',`<input class="inp" id="m-ph" value="${esc(c.phone||'')}">`)}${field('m-e','Email',`<input class="inp" type="email" id="m-e" value="${esc(c.email||'')}">`)}${field('m-rt','Monthly retainer (₹)',`<input class="inp" type="number" min="0" id="m-rt" value="${esc(c.retainer||'')}">`)}${field('m-ss','Status',`<select class="inp" id="m-ss">${opt([['Active','Active'],['Paused','Paused'],['Ended','Ended']],c.status)}</select>`)}</div>
-    <div class="fld"><label>Services</label><div class="chips">${SERVICES.map(s=>`<label><input type="checkbox" name="svc" value="${esc(s)}" ${c.services.includes(s)?'checked':''}>${esc(s)}</label>`).join('')}</div></div>${foot(id?'Save changes':'Add client')}`}
+    <div class="fld"><label>Services</label><div class="chips">${SERVICES.map(s=>`<label><input type="checkbox" name="svc" value="${esc(s)}" ${c.services.includes(s)?'checked':''}>${esc(s)}</label>`).join('')}</div></div>${foot(id?'Save changes':'Add client',id?`<button type="button" class="btn danger" data-act="ask-del" data-k="client" data-id="${esc(id)}">Delete client</button>`:'')}`}
   if(kind==='invoice')h=`<h2>New invoice</h2><div class="f2">${field('m-c','Client',`<select class="inp" id="m-c">${opt(db.clients.map(c=>[c.id,c.name]))}</select>`)}${field('m-am','Amount (₹)',`<input class="inp" type="number" min="1" id="m-am" required>`)}${field('m-d','Due date',`<input class="inp" type="date" id="m-d" value="${day(10)}">`)}</div>${field('m-ds','Description',`<input class="inp" id="m-ds" value="Monthly retainer">`)}${foot('Create invoice')}`;
   if(kind==='member')h=`<h2>Add team member</h2><div class="f2">${field('m-n','Full name',`<input class="inp" id="m-n" required>`)}${field('m-ti','Role',`<input class="inp" id="m-ti" placeholder="Video editor" required>`)}</div>${foot('Add member')}`;
   if(kind==='leave')h=`<h2>Request leave</h2><div class="f2">${field('m-f','From',`<input class="inp" type="date" id="m-f" required value="${day(7)}">`)}${field('m-to','To',`<input class="inp" type="date" id="m-to" required value="${day(7)}">`)}</div>${field('m-rs','Reason',`<input class="inp" id="m-rs" required>`)}${foot('Send request')}`;
   if(kind==='changes')h=`<h2>Request changes</h2><p class="mute" style="margin:0">Tell ${esc(U(db.tasks.find(t=>t.id===id).assignee).name)} what to fix.</p>${field('m-x','Notes',`<textarea class="inp" id="m-x" rows="4" required></textarea>`)}${foot('Send back')}`;
   if(kind==='invite')h=`<h2>Add team member</h2><p style="margin:0">Send them the app link. They sign in with their Gmail or mobile number and add their role — their request then appears under <b>Access</b> for you to approve.</p><div class="row"><input class="inp" readonly id="inv" value="${esc(location.origin+location.pathname)}"><button type="button" class="btn" data-act="copy-link">Copy</button></div><div class="row" style="justify-content:flex-end"><button type="button" class="btn pri" data-act="close">Done</button></div>`;
+  if(kind.startsWith('del-')){const k=kind.slice(4),d=delInfo(k,id);h=`<h2>Delete ${k}?</h2><p style="margin:0"><b>${esc(d.name)}</b> will be removed permanently. ${esc(d.what)}</p><p class="mute" style="margin:0">This can't be undone.</p>${foot('Delete '+k).replace('class="btn pri" type="submit"','class="btn danger solid" type="submit"')}`}
   ui.modal={kind,id,html:h};ui.bell=false;render();setTimeout(()=>$('#mf input,#mf textarea,#mf select')?.focus(),0)}
 const v=id=>($('#'+id)?.value||'').trim();
+function delInfo(k,id){
+  if(k==='client'){const c=C(id),pids=db.projects.filter(p=>p.clientId===id).map(p=>p.id),nt=db.tasks.filter(t=>pids.includes(t.projectId)).length,ni=db.invoices.filter(i=>i.clientId===id).length;
+    return {name:c.name,what:`This also deletes its ${pids.length} project${pids.length===1?'':'s'}, ${nt} task${nt===1?'':'s'}, ${ni} invoice${ni===1?'':'s'} and any requests. People linked to this client lose access to its work.`}}
+  if(k==='project'){const p=Pj(id),nt=db.tasks.filter(t=>t.projectId===id).length;return {name:p.name,what:`This also deletes its ${nt} task${nt===1?'':'s'} and their comments.`}}
+  const t=db.tasks.find(x=>x.id===id)||{};return {name:t.title,what:'Its comments are deleted too.'}}
+function doDelete(k,id){
+  let table,name;
+  if(k==='client'){name=C(id).name;const pids=db.projects.filter(p=>p.clientId===id).map(p=>p.id);
+    db.tasks=db.tasks.filter(t=>!pids.includes(t.projectId));db.projects=db.projects.filter(p=>p.clientId!==id);
+    db.invoices=db.invoices.filter(i=>i.clientId!==id);db.requests=db.requests.filter(q=>q.clientId!==id);db.clients=db.clients.filter(c=>c.id!==id);
+    if(LIVE){db.users.forEach(u=>{if(u.clientId===id)u.clientId=null})}else{db.users=db.users.filter(u=>!(u.role==='client'&&u.clientId===id))}
+    table='clients'}
+  else if(k==='project'){name=Pj(id).name;db.tasks=db.tasks.filter(t=>t.projectId!==id);db.projects=db.projects.filter(p=>p.id!==id);if(ui.proj===id)ui.proj='';table='projects'}
+  else{name=(db.tasks.find(x=>x.id===id)||{}).title;db.tasks=db.tasks.filter(t=>t.id!==id);table='tasks'}
+  if(ui.task&&!db.tasks.some(t=>t.id===ui.task))ui.task=null;
+  log(`Admin deleted ${k} “${name}”`);save();
+  if(LIVE){chain=chain.then(async()=>{const r=await sb.from(table).delete().eq('id',id);if(r.error)toast(niceErr(r.error));await loadAll();render()})}
+  toast(`Deleted ${k} “${name}”`)}
 function submitModal(){const {kind,id}=ui.modal;if(kind==='invite'){ui.modal=null;render();return}
+  if(kind.startsWith('del-')){const k=kind.slice(4);ui.modal=null;doDelete(k,id);render();return}
   if(kind==='task'){const t={id:uid('t'),projectId:v('m-p'),title:v('m-t'),assignee:v('m-a'),due:v('m-d'),priority:v('m-r'),desc:v('m-x'),status:'todo',files:[],comments:[],doneAt:null};db.tasks.push(t);
     const p=Pj(t.projectId);if(!p.team.includes(t.assignee))p.team.push(t.assignee);
     if(id){const q=db.requests.find(r=>r.id===id);q.status='In progress'}log(`Admin assigned “${t.title}” to ${U(t.assignee).name}`);toast('Task assigned')}
@@ -650,6 +670,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'add-file':{const u=v('fu');if(!/^https?:\/\//.test(u)){toast('Paste a full link starting with https://');break}t.files.push({name:v('fn')||'Link',url:u});save();render();break}
   case 'comment':{const x=v('cmt');if(!x)break;t.comments.push({id:uid('k'),by:session.uid,text:x,at:stamp(),pub:role()==='client'||!!$('#pub')?.checked});save();render();break}
   case 'dl':openFile(t.files[+el.dataset.i]);break;
+  case 'ask-del':if(role()!=='admin')break;openM('del-'+el.dataset.k,id);break;
   case 'copy-link':navigator.clipboard.writeText(v('inv')).then(()=>toast('Link copied'),()=>toast('Select the link and copy it'));break;
   case 'paid':{const i=db.invoices.find(x=>x.id===id);i.status='Paid';log(`Invoice ${i.id} marked paid`);save();render();toast(`${i.id} marked paid`);break}
   case 'leave':{const l=db.leaves.find(x=>x.id===id);l.status=el.dataset.v;save();render();break}
