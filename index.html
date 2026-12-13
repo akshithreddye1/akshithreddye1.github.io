@@ -298,7 +298,7 @@ function seed(){
 
 const KEY='prism-media-v1';
 const CFG=window.PRISM_CONFIG||{};const LIVE=!!(CFG.supabaseUrl&&CFG.supabaseAnonKey);
-const emptyDb=()=>({version:2,services:[],invites:[],users:[],clients:[],projects:[],tasks:[],invoices:[],requests:[],leaves:[],activity:[]});
+const emptyDb=()=>({version:2,services:[],invites:[],adminReqs:[],users:[],clients:[],projects:[],tasks:[],invoices:[],requests:[],leaves:[],activity:[]});
 let db,session,sb=null;
 if(LIVE){db=emptyDb()}else{
 try{db=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
@@ -307,6 +307,7 @@ if(db.version!==2){const s0=seed();for(const u of db.users){const m=s0.users.fin
 try{session=JSON.parse(localStorage.getItem(KEY+'-s')||'null')}catch(e){}
 }
 if(!LIVE&&!db.services)db.services=DEFAULT_SERVICES();
+if(!db.adminReqs)db.adminReqs=[];
 if(!LIVE){const a1=db.users.find(u=>u.id==='a1');if(a1)a1.owner=true}
 const save=()=>{if(LIVE)return liveSave();try{localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem(KEY+'-s',JSON.stringify(session))}catch(e){}};
 const A0=()=>({mode:'in',method:'google',step:'enter',email:'',phone:'',code:'',err:'',wait:null,f:null});
@@ -345,6 +346,7 @@ const TITLES={services:'Services',access:'Access requests',dashboard:'Dashboard'
 
 function alerts(){const r=role(),a=[];
   if(r==='admin'){
+    if(me().owner)(db.adminReqs||[]).filter(r=>r.status==='Pending').forEach(r=>a.push({t:`Admin request: ${U(r.userId).name}`,s:`asked by ${U(r.by).name}`,go:'access'}));
     db.users.filter(u=>u.status==='pending').forEach(u=>a.push({t:`${u.name} wants access`,s:`${u.want==='client'?'Client':'Team member'} · ${u.reqAt||''}`,go:'access'}));
     db.tasks.filter(t=>t.status==='review').forEach(t=>a.push({t:`Review “${t.title}”`,s:U(t.assignee).name,go:'approvals'}));
     db.requests.filter(q=>q.status==='New').forEach(q=>a.push({t:`New request from ${C(q.clientId).name}`,s:q.at,go:'approvals'}));
@@ -355,7 +357,7 @@ function alerts(){const r=role(),a=[];
   }else{
     myTasks().filter(t=>t.status==='client').forEach(t=>a.push({t:`Ready for your review: ${t.title}`,s:Pj(t.projectId).name,go:'reviews'}));
   }return a}
-const navCount=v=>{if(v==='access')return db.users.filter(u=>u.status==='pending').length;if(v==='approvals')return db.tasks.filter(t=>t.status==='review').length+db.requests.filter(q=>q.status==='New').length;if(v==='reviews')return myTasks().filter(t=>t.status==='client').length;return 0};
+const navCount=v=>{if(v==='access')return db.users.filter(u=>u.status==='pending').length+(me().owner?(db.adminReqs||[]).filter(r=>r.status==='Pending').length:0);if(v==='approvals')return db.tasks.filter(t=>t.status==='review').length+db.requests.filter(q=>q.status==='New').length;if(v==='reviews')return myTasks().filter(t=>t.status==='client').length;return 0};
 
 function render(){
   const root=$('#root');
@@ -439,11 +441,11 @@ VIEWS.access=()=>{const pend=db.users.filter(u=>u.status==='pending'),rest=db.us
   return `<div class="card" style="margin-bottom:16px"><h3>Waiting for your approval <span class="badge s-review">${pend.length}</span></h3>
   ${pend.length?`<div class="grid g2">${pend.map(u=>{const cl=u.want==='client';return `<div class="req"><div class="row">${av(u.id)}<div style="flex:1"><b>${esc(u.name)}</b><br><small class="mute">Requested ${esc(u.reqAt||'')} · via ${esc(u.via||'sign-up')}</small></div></div>
    <dl class="meta"><dt>Gmail</dt><dd>${esc(u.email)}</dd><dt>Mobile</dt><dd>${fmtPh(u.phone)}</dd><dt>Wants</dt><dd>${cl?`Client access — ${esc(u.business||'')}`:`Team member — ${esc(u.title||'')}`}</dd></dl>
-   <div class="f2">${field('ap-role-'+u.id,'Give access as',`<select class="inp" id="ap-role-${u.id}">${opt([['employee','Team member'],['client','Client'],['admin','Admin (full control)']],u.want)}</select>`)}
+   <div class="f2">${field('ap-role-'+u.id,'Give access as',`<select class="inp" id="ap-role-${u.id}">${opt([['employee','Team member'],['client','Client'],...(me().owner?[['admin','Admin (full control)']]:[])],u.want)}</select>`)}
    ${cl?field('ap-client-'+u.id,'Link to client',`<select class="inp" id="ap-client-${u.id}"><option value="new">New client: ${esc(u.business||u.name)}</option>${opt(db.clients.map(c=>[c.id,c.name]))}</select>`):field('ap-title-'+u.id,'Job title',`<input class="inp" id="ap-title-${u.id}" value="${esc(u.title||'')}">`)}</div>
    <div class="row wrap" style="justify-content:flex-end"><button class="btn" data-act="reject" data-id="${u.id}">Reject</button><button class="btn ok" data-act="approve" data-id="${u.id}">Approve</button></div></div>`}).join('')}</div>`:'<div class="empty">No one is waiting. New sign-up requests will show up here.</div>'}</div>
-  ${invitedCard()}<div class="card" style="padding:18px 10px"><h3 style="padding:0 8px">Everyone with an account</h3><table class="stack"><thead><tr><th>Name</th><th>Gmail</th><th>Mobile</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>
-  ${rest.map(u=>`<tr><td><div class="row">${av(u.id)}<span>${esc(u.name)}<br><small class="mute">${esc(u.title||'')}</small></span></div></td><td>${esc(u.email||'—')}</td><td style="white-space:nowrap">${fmtPh(u.phone)}</td><td>${roleName(u)}</td><td>${stBadge(u)}</td><td>${u.owner?'<span class="badge s-done">Owner</span>':''}${!u.owner&&u.status==='approved'&&u.role==='employee'?`<button class="btn sm" data-act="ask-admin" data-v="mk" data-id="${u.id}">Make admin</button> `:''}${!u.owner&&u.status==='approved'&&u.role==='admin'?`<button class="btn sm" data-act="ask-admin" data-v="rm" data-id="${u.id}">Remove admin</button> `:''}${u.owner?'':u.status==='approved'?`<button class="btn sm" data-act="revoke" data-id="${u.id}">Remove access</button>`:`<button class="btn sm" data-act="restore" data-id="${u.id}">Restore</button>`}</td></tr>`).join('')}</tbody></table></div>`};
+  ${adminReqCard()}${invitedCard()}<div class="card" style="padding:18px 10px"><h3 style="padding:0 8px">Everyone with an account</h3><table class="stack"><thead><tr><th>Name</th><th>Gmail</th><th>Mobile</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>
+  ${rest.map(u=>`<tr><td><div class="row">${av(u.id)}<span>${esc(u.name)}<br><small class="mute">${esc(u.title||'')}</small></span></div></td><td>${esc(u.email||'—')}</td><td style="white-space:nowrap">${fmtPh(u.phone)}</td><td>${roleName(u)}</td><td>${stBadge(u)}</td><td>${u.owner?'<span class="badge s-done">Owner</span>':''}${!u.owner&&u.status==='approved'&&u.role==='employee'?(me().owner?`<button class="btn sm" data-act="ask-admin" data-v="mk" data-id="${u.id}">Make admin</button> `:pendAdm(u.id)?'<span class="badge s-review">Admin requested</span> ':`<button class="btn sm" data-act="req-admin" data-id="${u.id}">Request admin</button> `):''}${me().owner&&!u.owner&&u.status==='approved'&&u.role==='admin'?`<button class="btn sm" data-act="ask-admin" data-v="rm" data-id="${u.id}">Remove admin</button> `:''}${u.owner?'':u.status==='approved'?`<button class="btn sm" data-act="revoke" data-id="${u.id}">Remove access</button>`:`<button class="btn sm" data-act="restore" data-id="${u.id}">Restore</button>`}</td></tr>`).join('')}</tbody></table></div>`};
 
 /* ---------- admin views ---------- */
 VIEWS.dashboard=()=>{
@@ -578,6 +580,11 @@ async function sendInvite(id){const i=(db.invites||[]).find(x=>x.id===id);if(!i)
   ui.share=share;openM('share')}
 function invitedCard(){if(!LIVE)return '';const list=(db.invites||[]).filter(i=>!i.usedAt);if(!list.length)return '';
   return `<div class="card" style="margin-bottom:16px"><h3>Invited, not signed in yet <span class="badge s-client">${list.length}</span></h3><div class="list">${list.map(i=>`<div class="li" style="flex-wrap:wrap"><div class="t" style="min-width:200px"><b style="font-weight:500">${esc(i.name||i.email||i.phone)}</b><br><small>${i.role==='client'?`Client · ${esc(i.clientId?C(i.clientId).name:'')}`:`Team member · ${esc(i.title)}`} · ${esc([i.email,i.phone?fmtPh(i.phone):''].filter(Boolean).join(' · '))}</small></div><span class="row" style="gap:6px">${i.email?`<button class="btn sm" data-act="inv-send" data-id="${esc(i.id)}">Resend email</button>`:''}<button class="btn sm" data-act="inv-share" data-id="${esc(i.id)}">Share</button><button class="btn sm danger" data-act="ask-del" data-k="invite" data-id="${esc(i.id)}">Cancel</button></span></div>`).join('')}</div></div>`}
+
+const pendAdm=uid_=>(db.adminReqs||[]).some(r=>r.userId===uid_&&r.status==='Pending');
+function adminReqCard(){const list=(db.adminReqs||[]).filter(r=>r.status==='Pending');if(!list.length)return '';
+  if(!me().owner)return `<div class="card" style="margin-bottom:16px"><h3>Admin requests waiting for the owner <span class="badge s-review">${list.length}</span></h3><div class="list">${list.map(r=>`<div class="li"><div class="t"><b style="font-weight:500">${esc(U(r.userId).name)}</b><br><small>Asked by ${esc(U(r.by).name)}</small></div><span class="badge s-review">Waiting</span></div>`).join('')}</div></div>`;
+  return `<div class="card" style="margin-bottom:16px;border-color:var(--acc)"><h3>Admin requests for you to approve <span class="badge s-review">${list.length}</span></h3><p class="mute" style="margin:0 0 6px">Only you, the owner, can make someone an admin.</p><div class="list">${list.map(r=>`<div class="li" style="flex-wrap:wrap"><div class="t" style="min-width:200px"><b style="font-weight:500">Make ${esc(U(r.userId).name)} an admin</b><br><small>${esc(U(r.userId).title||'Team member')} · asked by ${esc(U(r.by).name)}${r.at?' · '+esc(r.at):''}</small></div><span class="row" style="gap:6px"><button class="btn sm" data-act="adm-decline" data-id="${esc(r.id)}">Decline</button><button class="btn sm ok" data-act="adm-approve" data-id="${esc(r.id)}">Approve</button></span></div>`).join('')}</div></div>`}
 /* ---------- employee views ---------- */
 VIEWS.home=()=>{const ts=myTasks(),open=ts.filter(t=>t.status!=='done');const urgent=open.filter(t=>['todo','doing'].includes(t.status)).sort((a,b)=>a.due.localeCompare(b.due));
   return `<div class="kpis"><div class="kpi hl"><small>My open tasks</small><b>${open.length}</b><span>${open.filter(t=>diff(t.due)<0).length} overdue</span></div><div class="kpi"><small>Due this week</small><b>${open.filter(t=>diff(t.due)<=7).length}</b><span>across ${myProjects().length} projects</span></div><div class="kpi"><small>In review</small><b>${ts.filter(t=>t.status==='review'||t.status==='client').length}</b><span>with admin or client</span></div><div class="kpi"><small>Completed</small><b>${ts.filter(t=>t.status==='done').length}</b><span>all time</span></div></div>
@@ -724,7 +731,9 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if
   case 'new-project':openM('project');break;case 'new-client':openM('client');break;case 'edit-client':openM('client',id);break;
   case 'new-invoice':openM('invoice');break;case 'new-member':openM('member');break;
   case 'inv-send':sendInvite(id);break;
-  case 'ask-admin':if(role()!=='admin'||id===session.uid||U(id).owner)break;openM(el.dataset.v==='mk'?'mk-admin':'rm-admin',id);break;
+  case 'req-admin':{if(role()!=='admin'||pendAdm(id))break;db.adminReqs.push({id:uid('ar'),userId:id,by:session.uid,status:'Pending'});log(`${me().name} asked to make ${U(id).name} an admin`);save();render();toast('Request sent to the owner for approval');break}
+  case 'adm-approve':case 'adm-decline':{if(!me().owner)break;const r=db.adminReqs.find(x=>x.id===id);if(!r)break;const ok=a==='adm-approve';r.status=ok?'Approved':'Declined';if(ok){const u=U(r.userId);if(u.status==='approved'&&u.role!=='client')u.role='admin'}log(`Owner ${ok?'approved':'declined'} making ${U(r.userId).name} an admin`);save();render();toast(ok?`${U(r.userId).name} is now an admin`:'Request declined');break}
+  case 'ask-admin':if(!me().owner||id===session.uid||U(id).owner)break;openM(el.dataset.v==='mk'?'mk-admin':'rm-admin',id);break;
   case 'inv-client':{const c=C(id);const r=createAccess({role:'client',clientId:id,name:c.contact||c.name,title:c.name,email:c.email,phone:c.phone});ui.modal=null;render();if(r){save();afterAccess(r)}break}
   case 'inv-share':{const i=(db.invites||[]).find(x=>x.id===id);if(i){ui.share={name:i.name,email:i.email,phone:i.phone,role:i.role,client:i.clientId?C(i.clientId).name:''};openM('share')}break}
   case 'copy-inv':navigator.clipboard.writeText(v('inv-msg')).then(()=>toast('Message copied'),()=>toast('Select the message and copy it'));break;case 'new-leave':openM('leave');break;
@@ -777,6 +786,7 @@ const SPECS=[
   {k:'clients',t:'clients',f:[['id'],['name'],['industry'],['contact'],['phone'],['email'],['services'],['retainer'],['status']]},
   {k:'invites',t:'invites',f:[['id'],['email'],['phone'],['role'],['clientId','client_id'],['title'],['name']]},
   {k:'users',t:'profiles',f:[['id'],['name'],['email'],['phone'],['role'],['status'],['want'],['title'],['business'],['clientId','client_id']]},
+  {k:'adminReqs',t:'admin_requests',f:[['id'],['userId','user_id'],['by','requested_by'],['status']]},
   {k:'projects',t:'projects',f:[['id'],['clientId','client_id'],['name'],['service'],['start'],['due'],['team']]},
   {k:'tasks',t:'tasks',f:[['id'],['projectId','project_id'],['title'],['desc','description'],['assignee'],['due'],['status'],['priority'],['files'],['doneAt','done_at']]},
   {k:'comments',t:'comments',f:[['id'],['taskId','task_id'],['by','author'],['text','body'],['pub','is_public']]},
