@@ -16,7 +16,7 @@ One app for the agency's admins, team members and clients.
 
 ## Tech
 - Frontend: a single `index.html` (plain JavaScript), installable as an app (`manifest.webmanifest`, `sw.js`).
-- Backend: Supabase (Postgres with row-level security, Google sign-in, file storage, realtime updates).
+- Backend: Supabase (Postgres with row-level security, Google sign-in (mobile-number sign-in is built but switched off until an SMS provider is connected — set `PHONE_LOGIN` to true in index.html), file storage, realtime updates).
 - Hosting: Netlify, deployed automatically from this repository.
 
 The Supabase key in `index.html` is the public (publishable) key. It's meant to be in the browser; the data is protected by the database's row-level security rules.
