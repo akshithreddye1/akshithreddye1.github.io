@@ -2,9 +2,9 @@
 
 Live app: https://prism-media.netlify.app
 
-One app for the agency's admins, team members and clients.
+One app for the agency's owner, team members and clients.
 
-- **Admins** manage clients, services, projects, tasks, invoices and team, and approve who can sign in.
+- **The admin** (the owner, akshithreddye1@gmail.com — the only admin) manages clients, services, projects, tasks, invoices and team, and approve who can sign in.
 - **Team members** see their tasks, upload work, comment and apply for leave.
 - **Clients** see their projects, review and approve work, approve social posts, chat with the team and raise requests.
 
@@ -17,9 +17,9 @@ One app for the agency's admins, team members and clients.
 
 ## How sign-in works
 1. A new person signs in with Google (Gmail) and fills in a few details.
-2. An admin approves them as a client or team member on the **Access** page.
-3. An admin can also add someone in advance. When that person signs in with the same Gmail, they're approved automatically.
-4. Admins can request that another person be made an admin. Only the owner (akshithreddye1@gmail.com) can approve it.
+2. The admin approves them as a client or team member on the **Access** page.
+3. The admin can also add someone in advance. When that person signs in with the same Gmail, they're approved automatically.
+4. There is only one admin, the owner. The database refuses to make anyone else an admin.
 
 ## Tech
 - Frontend: a single `index.html` (plain JavaScript), installable as an app (`manifest.webmanifest`, `sw.js`).
